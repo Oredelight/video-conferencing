@@ -1,2 +1,157 @@
 # oakpark-backend
-Backend Server for a video conferencing web application
+
+> Backend server for the OakPark video conferencing web application.
+
+This is a Node.js backend built with Express, TypeScript, and Docker, using `TypeDI` for dependency injection and a clean project structure for scalability.
+
+---
+
+## 📦 Project Setup
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/OAKPARK-CONFERNCING/oakpark-backend.git
+cd oakpark-backend
+
+```
+
+### 2. Install Dependencies
+
+- Ensure you have yarn installed (npm install yarn) then run:
+
+```bash
+
+yarn install
+
+```
+
+### 3. Environment Variables
+
+- Create a .env file using the provided .env.sample as reference
+
+    ```bash
+
+      cp .env.sample .env
+
+    ```
+
+### 4. Running the App
+
+Start in Development Mode (with watch)
+
+```bash
+
+yarn start:dev
+
+```
+
+start in production Mode
+
+```bash
+
+yarn start
+
+```
+
+Build for Production
+
+```bash
+
+yarn build
+
+```
+
+### 5. Code Quality
+
+Run ESLint
+
+```bash
+
+yarn lint
+
+```
+
+Auto-fix Lint Issues
+
+```bash
+
+yarn lint:fix
+
+```
+
+Format Code with Prettier
+
+```bash
+
+yarn format
+
+```
+
+### 6. Docker Setup (Optional)
+
+To spin up mongodb and mongo admin using docker compose:
+
+```bash
+
+docker compose up -d
+
+```
+
+Ensure Docker and Docker Compose are installed and running on your system.
+
+#### 📁 Project Structure (Work in Progress)
+
+```bash
+
+├── api
+│   ├── authRoutes
+│   │   └── auth.ts
+│   └── index.ts
+├── app.ts
+├── config
+│   ├── dependencyInjection.ts
+│   └── winston.logger.ts
+├── dtos
+├── middlewares
+│   └── erroHandlerMiddleware.ts
+├── models
+│   └── User.ts
+├── repositories
+├── server.ts
+├── services
+│   └── userService.ts
+├── types
+│   └── express
+│       └── index.d.ts
+└── utils
+    ├── app
+    └── shared
+        ├── customErrorClasses.ts
+        └── CustomResponse.ts
+
+```
+
+🧰 Technologies in Used
+
+- Node.js
+
+- Express
+
+- TypeScript
+
+- Docker
+
+- TypeDI (Dependency Injection)
+
+- Winston (Logging)
+
+- Prettier + ESLint
+
+📚 Helpful Links
+
+- [Express documentation](https://expressjs.com/)
+- [Typescript documentation](https://www.typescriptlang.org/docs/)
+- [Learn about dependency injection](https://en.wikipedia.org/wiki/Dependency_injection)
+- [Visit TypeDI on npm](https://www.npmjs.com/package/typedi)
+- [Reference project](https://github.com/santiq/bulletproof-nodejs)
