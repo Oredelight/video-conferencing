@@ -1,22 +1,43 @@
-import dotenv from 'dotenv';
+import 'reflect-metadata';
 import logger from './config/winston.logger';
 import app from './app';
 import { loadDependencies } from './config/dependencyInjection';
+import dbConnection from './config/databaseConfig';
+import mongoose from 'mongoose';
+import { PORT } from './config/env'; // centralized env config
 
-dotenv.config();
-const PORT = process.env.BACKEND_SERVER_PORT || 3000;
+let connection: mongoose.Mongoose;
 
 async function startServer(): Promise<void> {
     try {
         await loadDependencies();
         logger.info('Dependencies loaded successfully.');
-        app.listen(PORT, async () => {
+
+        connection = await dbConnection(logger);
+        logger.info('Database connected successfully.');
+
+        app.listen(PORT, () => {
             logger.info(`Server is running on port ${PORT}`);
         });
     } catch (error) {
-        logger.error('Error loading dependencies:', error);
+        logger.error('Error during startup:', error);
         process.exit(1);
     }
 }
 
 startServer();
+
+// Graceful shutdown
+process.on('SIGINT', async () => {
+    logger.info('SIGINT received. Closing MongoDB connection.');
+    await mongoose.connection.close();
+    logger.info('MongoDB connection closed. Exiting process.');
+    process.exit(0);
+});
+
+process.on('SIGTERM', async () => {
+    logger.info('SIGTERM received. Closing MongoDB connection.');
+    await mongoose.connection.close();
+    logger.info('MongoDB connection closed. Exiting process.');
+    process.exit(0);
+});
