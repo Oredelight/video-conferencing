@@ -1,12 +1,14 @@
 import 'reflect-metadata';
-import logger from './config/winston.logger';
+import {LoggerService} from './config/winston.logger';
 import app from './app';
 import { loadDependencies } from './config/dependencyInjection';
 import dbConnection from './config/databaseConfig';
 import mongoose from 'mongoose';
 import { PORT } from './config/env'; // centralized env config
+import { Container } from 'typedi';
 
 let connection: mongoose.Mongoose;
+const logger = Container.get<LoggerService>('logger');
 
 async function startServer(): Promise<void> {
     try {
@@ -20,7 +22,7 @@ async function startServer(): Promise<void> {
             logger.info(`Server is running on port ${PORT}`);
         });
     } catch (error) {
-        logger.error('Error during startup:', error);
+        logger.error(`Error during startup: ${error}`);
         process.exit(1);
     }
 }

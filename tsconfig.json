@@ -12,7 +12,10 @@
         "sourceMap": true,
         "rootDir": "./src",
         "outDir": "./dist",
-        "baseUrl": "./",
+        "baseUrl": "./src",
+        "paths":{
+            "*" : ["*"]
+        },
         "incremental": true,
         "skipLibCheck": true,
         "strictNullChecks": true,
