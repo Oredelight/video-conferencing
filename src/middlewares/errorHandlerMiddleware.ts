@@ -1,8 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
 import { CustomError } from '../utils/shared/customErrorClasses';
 import { Container } from 'typedi';
-import { Logger } from 'winston';
 import CustomResponse from '../utils/shared/CustomResponse';
+import { LoggerService } from 'config/winston.logger';
 
 export const errorHandler = (
     error: Error,
@@ -10,7 +10,7 @@ export const errorHandler = (
     res: Response,
     _next: NextFunction,
 ): void => {
-    const logger: Logger = Container.get('logger');
+    const logger: LoggerService = Container.get('logger');
     const customResponse: CustomResponse = new CustomResponse(res);
 
     let errorDetails: any = {};
@@ -28,7 +28,7 @@ export const errorHandler = (
         };
     }
 
-    logger.error('Error details:', errorDetails);
+    logger.error(`Error details: ${errorDetails}`);
 
     // Handle known custom errors
     if (error instanceof CustomError) {

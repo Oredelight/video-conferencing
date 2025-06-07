@@ -1,6 +1,6 @@
 import express from 'express';
 import { Request, Response, NextFunction } from 'express';
-import { errorHandler } from './middlewares/erroHandlerMiddleware';
+import { errorHandler } from './middlewares/errorHandlerMiddleware';
 import { RouteNotFoundError } from './utils/shared/customErrorClasses';
 import applicationRouter from './api/index';
 
