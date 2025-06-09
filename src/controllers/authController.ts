@@ -4,6 +4,8 @@ import { Logger } from 'winston';
 import { AuthService } from 'services/authService';
 import CustomResponse from 'utils/shared/CustomResponse';
 import { UnauthorizedError } from 'utils/shared/customErrorClasses';
+import { z } from 'zod';
+import { CreateEmailDTO, CreateEmailSchema, LoginUserDTO, LoginUserSchema } from 'dtos/auth.dto';
 
 @Service()
 export class AuthController {
@@ -16,7 +18,10 @@ export class AuthController {
     const customResponse = new CustomResponse(res);
     try {
       this.logger.info(`request path: ${req.path} hit with body: ${JSON.stringify(req.body)}`);
-      throw new UnauthorizedError(req, 'Unauthorized access');
+      const validatedData : LoginUserDTO = LoginUserSchema.parse(req.body);
+      const data = await this.authService.loginUser(req,validatedData);
+      return customResponse.success(200, 'Login successful', data)
+      
     } catch (error) {
       next(error);
     }
@@ -26,7 +31,8 @@ export class AuthController {
     const customResponse = new CustomResponse(res);
     try {
       this.logger.info('Register endpoint hit');
-      const data = await this.authService.createUserEmail(req, req.body);
+      const validatedData : CreateEmailDTO = CreateEmailSchema.parse(req.body);
+      const data = await this.authService.createUserEmail(req, validatedData);
       return customResponse.success(200, 'Register successful', { user: data });
     } catch (error) {
       next(error);
