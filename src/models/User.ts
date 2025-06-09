@@ -1,6 +1,6 @@
 import mongoose, { Document, Schema } from 'mongoose';
 
-enum AccountType {
+export enum AccountType {
     BASIC = 'basic',
     GOOGLE = 'google',
 }
