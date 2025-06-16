@@ -7,24 +7,26 @@ import session from 'express-session';
 import dotenv from 'dotenv';
 import passport from 'passport';
 
-dotenv.config({path: '../env'});
+dotenv.config({ path: '../env' });
 const app = express();
 
 app.use(express.json());
 
-app.use(session({
-    secret: process.env.SESSION_SECRET || 'development_secret',
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-        secure: process.env.NODE_ENV === 'production',
-        httpOnly: true,
-        maxAge: 24 * 60 * 60 * 1000 // cookie lasts for one day
-    }
-}));
+app.use(
+    session({
+        secret: process.env.SESSION_SECRET || 'development_secret',
+        resave: false,
+        saveUninitialized: false,
+        cookie: {
+            secure: process.env.NODE_ENV === 'production',
+            httpOnly: true,
+            maxAge: 24 * 60 * 60 * 1000, // cookie lasts for one day
+        },
+    }),
+);
 
 app.use(passport.initialize());
-app.use(passport.session())
+app.use(passport.session());
 
 app.use(express.urlencoded({ extended: true }));
 app.use('/api/v1', applicationRouter);

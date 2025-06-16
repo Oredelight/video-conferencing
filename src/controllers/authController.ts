@@ -9,33 +9,34 @@ import { CreateEmailDTO, CreateEmailSchema, LoginUserDTO, LoginUserSchema } from
 
 @Service()
 export class AuthController {
-  constructor(
-    @Inject('authService') private authService: AuthService,
-    @Inject('logger') private logger: Logger
-  ) {}
+    constructor(
+        @Inject('authService') private authService: AuthService,
+        @Inject('logger') private logger: Logger,
+    ) {}
 
-  public login = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
-    const customResponse = new CustomResponse(res);
-    try {
-      this.logger.info(`request path: ${req.path} hit with body: ${JSON.stringify(req.body)}`);
-      const validatedData : LoginUserDTO = LoginUserSchema.parse(req.body);
-      const data = await this.authService.loginUser(req,validatedData);
-      return customResponse.success(200, 'Login successful', data)
-      
-    } catch (error) {
-      next(error);
-    }
-  };
+    public login = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+        const customResponse = new CustomResponse(res);
+        try {
+            this.logger.info(
+                `request path: ${req.path} hit with body: ${JSON.stringify(req.body)}`,
+            );
+            const validatedData: LoginUserDTO = LoginUserSchema.parse(req.body);
+            const data = await this.authService.loginUser(req, validatedData);
+            return customResponse.success(200, 'Login successful', data);
+        } catch (error) {
+            next(error);
+        }
+    };
 
-  public register = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
-    const customResponse = new CustomResponse(res);
-    try {
-      this.logger.info('Register endpoint hit');
-      const validatedData : CreateEmailDTO = CreateEmailSchema.parse(req.body);
-      const data = await this.authService.createUserEmail(req, validatedData);
-      return customResponse.success(200, 'Register successful', { user: data });
-    } catch (error) {
-      next(error);
-    }
-  };
+    public register = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+        const customResponse = new CustomResponse(res);
+        try {
+            this.logger.info('Register endpoint hit');
+            const validatedData: CreateEmailDTO = CreateEmailSchema.parse(req.body);
+            const data = await this.authService.createUserEmail(req, validatedData);
+            return customResponse.success(200, 'Register successful', { user: data });
+        } catch (error) {
+            next(error);
+        }
+    };
 }

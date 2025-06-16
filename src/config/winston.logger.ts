@@ -16,9 +16,9 @@ export class LoggerService {
                         format.timestamp(),
                         format.printf(({ timestamp, level, message }) => {
                             return `${timestamp} ${level}: ${message}`;
-                        })
+                        }),
                     ),
-                })
+                }),
             );
         } else {
             customTransports.push(
@@ -26,7 +26,7 @@ export class LoggerService {
                     level: 'error',
                     filename: 'error.log',
                     format: format.combine(format.timestamp(), format.json()),
-                })
+                }),
             );
 
             customTransports.push(
@@ -34,7 +34,7 @@ export class LoggerService {
                     level: 'info',
                     filename: 'application.log',
                     format: format.combine(format.timestamp(), format.json()),
-                })
+                }),
             );
         }
 

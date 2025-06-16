@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import {LoggerService} from './config/winston.logger';
+import { LoggerService } from './config/winston.logger';
 import app from './app';
 import { loadDependencies } from './config/dependencyInjection';
 import dbConnection from './config/databaseConfig';
