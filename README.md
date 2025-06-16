@@ -106,7 +106,10 @@ Ensure Docker and Docker Compose are installed and running on your system.
 
 ├── api
 │   ├── authRoutes
-│   │   └── auth.ts
+│   │   ├── strategies
+│   │   │   └──passport.ts
+│   │   ├── auth.ts
+│   │   └── oauth.ts
 │   └── index.ts
 ├── app.ts
 ├── config
