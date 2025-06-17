@@ -19,17 +19,15 @@ export const errorHandler = (
 
     if (error instanceof CustomError) {
         errorDetails = error.errorToJson();
-    }
-    else if(error instanceof JsonWebTokenError){
+    } else if (error instanceof JsonWebTokenError) {
         errorDetails = {
-            name : error.name || 'jsonWebTokenError',
-            message : error.message || 'Error parsing token',
-            stack : error.stack,
-            path : req?.path,
-            statusCode : 400
-        }
-    }
-     else if (error instanceof ZodError) {
+            name: error.name || 'jsonWebTokenError',
+            message: error.message || 'Error parsing token',
+            stack: error.stack,
+            path: req?.path,
+            statusCode: 400,
+        };
+    } else if (error instanceof ZodError) {
         errorDetails = {
             name: 'ValidationError',
             message: 'Input validation failed',
@@ -57,7 +55,7 @@ export const errorHandler = (
         return;
     }
     //Handle JsonWebTokenError
-    if (error instanceof JsonWebTokenError){
+    if (error instanceof JsonWebTokenError) {
         customResponse.badRequest(400, errorDetails.message, errorDetails);
     }
 
@@ -77,7 +75,11 @@ export const errorHandler = (
                 customResponse.notFound(error.statusCode, errorDetails.message, errorDetails);
                 break;
             default:
-                customResponse.internalServerError(error.statusCode, errorDetails.message, errorDetails);
+                customResponse.internalServerError(
+                    error.statusCode,
+                    errorDetails.message,
+                    errorDetails,
+                );
         }
         return;
     }
