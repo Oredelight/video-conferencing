@@ -6,6 +6,7 @@ import applicationRouter from './api/index';
 import session from 'express-session';
 import dotenv from 'dotenv';
 import passport from 'passport';
+import redisStore from 'config/redisSessionStore';
 
 dotenv.config({ path: '../env' });
 const app = express();
@@ -14,6 +15,7 @@ app.use(express.json());
 
 app.use(
     session({
+        store: redisStore,
         secret: process.env.SESSION_SECRET || 'development_secret',
         resave: false,
         saveUninitialized: false,
