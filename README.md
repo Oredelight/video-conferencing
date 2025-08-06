@@ -107,13 +107,16 @@ Ensure Docker and Docker Compose are installed and running on your system.
 ├── api
 │   ├── authRoutes
 │   │   ├── strategies
-│   │   │   └──passport.ts
+│   │   │   └── passport.ts
 │   │   ├── auth.ts
 │   │   └── oauth.ts
 │   └── index.ts
 ├── app.ts
 ├── config
 │   ├── dependencyInjection.ts
+│   ├── databaseConfig.ts
+│   ├── env.ts
+│   ├── redisSessionStore.ts
 │   └── winston.logger.ts
 ├── dtos
 ├── middlewares
@@ -151,10 +154,18 @@ Ensure Docker and Docker Compose are installed and running on your system.
 
 - Prettier + ESLint
 
+- Passport.js
+
+- Connect-redis
+
+- Redis
+
 📚 Helpful Links
 
 - [Express documentation](https://expressjs.com/)
 - [Typescript documentation](https://www.typescriptlang.org/docs/)
 - [Learn about dependency injection](https://en.wikipedia.org/wiki/Dependency_injection)
 - [Visit TypeDI on npm](https://www.npmjs.com/package/typedi)
+- [Open authorization setup documentation using passport.js](https://www.passportjs.org/packages/passport-google-oauth20/)
+- [Connect-redis documentation for storing express-session cookie using redis](https://www.npmjs.com/package/connect-redis)
 - [Reference project](https://github.com/santiq/bulletproof-nodejs)
