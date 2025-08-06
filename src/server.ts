@@ -1,14 +1,17 @@
 import 'reflect-metadata';
-import {LoggerService} from './config/winston.logger';
+import { LoggerService } from './config/winston.logger';
 import app from './app';
 import { loadDependencies } from './config/dependencyInjection';
 import dbConnection from './config/databaseConfig';
 import mongoose from 'mongoose';
 import { PORT } from './config/env'; // centralized env config
 import { Container } from 'typedi';
+import { transporter } from 'config/emailConfig';
+import EmailService from 'services/emailService';
 
 let connection: mongoose.Mongoose;
 const logger = Container.get<LoggerService>('logger');
+const emailService = new EmailService(logger);
 
 async function startServer(): Promise<void> {
     try {
@@ -17,6 +20,13 @@ async function startServer(): Promise<void> {
 
         connection = await dbConnection(logger);
         logger.info('Database connected successfully.');
+
+        if(await transporter.verify()) {
+            logger.info("Email transporter successfully initialized!");
+        } else{
+            logger.info("Email Transporter failed initialization failed!");
+            process.exit(1);
+        }
 
         app.listen(PORT, () => {
             logger.info(`Server is running on port ${PORT}`);
