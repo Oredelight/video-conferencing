@@ -39,11 +39,34 @@ services:
     depends_on:
       mongodb:
         condition: service_healthy
+  redis:
+    image: redis:7.2-alpine
+    container_name: redis
+    restart: always
+    ports:
+      - "6379:6379"
+    command: redis-server --save 20 1 --loglevel warning --requirepass ${REDIS_PASSWORD}
+    env_file:
+      - .env
+    volumes:
+      - redis_data:/data
+
+  # redis_insight:
+  #   image: redis/redisinsight:2
+  #   container_name: redis_insight
+  #   restart: always
+  #   ports:
+  #     - "5540:5540"
+  #   volumes:
+  #     - redis_insight_data:/db
+
 
 networks:
   mongo-net:
     driver: bridge
 
 volumes:
+  redis_data:
+  redis_insight_data:
   mongo_data:
     driver: local

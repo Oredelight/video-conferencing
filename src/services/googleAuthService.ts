@@ -1,16 +1,16 @@
 import { Strategy as GoogleStrategy, Profile, VerifyCallback } from 'passport-google-oauth20';
 import passport from 'passport';
-import dotenv from 'dotenv';
-import { User, IUser, AccountType } from '../../../models/User';
+import { User, IUser, AccountType } from '../models/User';
 import { Logger } from 'winston';
 import Container from 'typedi';
-dotenv.config({ path: '../../../../.env' });
+import { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } from 'config/env';
+
 
 passport.use(
     new GoogleStrategy(
         {
-            clientID: process.env.GOOGLE_CLIENT_ID!,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+            clientID: GOOGLE_CLIENT_ID,
+            clientSecret: GOOGLE_CLIENT_SECRET,
             callbackURL: '/auth/google/redirect',
             scope: ['profile', 'email'],
         },

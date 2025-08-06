@@ -55,8 +55,4 @@ export class LoggerService {
     warn(message: string): void {
         this.logger.warn(message);
     }
-
-    debug(message: string): void {
-        this.logger.debug(message);
-    }
 }

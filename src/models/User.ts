@@ -12,14 +12,17 @@ export interface IUser extends Document {
     lastName?: string;
     profileImageString?: string;
     accountType: AccountType;
+    //Represents user email verification state
+    isActivated : boolean;
 }
 
-const UserSchema = new Schema<IUser>({
+const UserSchema : Schema = new Schema<IUser>({
     email: { type: String, required: true, unique: true },
     password: { type: String, required: false }, // FIXED
     firstName: { type: String, required: false },
     lastName: { type: String, required: false },
     profileImageString: { type: String, default: '' },
+    isActivated :{type : Boolean, required: true, default: false},
     accountType: {
         type: String,
         enum: Object.values(AccountType),

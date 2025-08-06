@@ -20,7 +20,7 @@ export class JwtService {
         payload: IUser,
         expiresIn: number = this.expiresIn,
     ): Promise<string> => {
-        return jwt.sign(payload, this.secret, {
+        return jwt.sign(payload.toObject(), this.secret, {
             algorithm: 'HS256',
             subject: payload.email,
             expiresIn: expiresIn,

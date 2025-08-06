@@ -3,9 +3,8 @@ import { Request, Response, NextFunction, Router } from 'express';
 import { Logger } from 'winston';
 import { AuthService } from 'services/authService';
 import CustomResponse from 'utils/shared/CustomResponse';
-import { UnauthorizedError } from 'utils/shared/customErrorClasses';
-import { z } from 'zod';
-import { CreateEmailDTO, CreateEmailSchema, LoginUserDTO, LoginUserSchema } from 'dtos/auth.dto';
+import { CreateEmailDTO, CreateEmailSchema, CreateUserDTO, CreateUserSchema, LoginUserDTO, LoginUserSchema, ResetPasswordDto, ResetPasswordSchema, UserData, VerifyEmailDTO, VerifyEmailSchema } from 'dtos/auth.dto';
+import { BadRequestError } from 'utils/shared/customErrorClasses';
 
 @Service()
 export class AuthController {
@@ -15,13 +14,13 @@ export class AuthController {
     ) {}
 
     public login = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
-        const customResponse = new CustomResponse(res);
+        const customResponse : CustomResponse = new CustomResponse(res);
         try {
             this.logger.info(
                 `request path: ${req.path} hit with body: ${JSON.stringify(req.body)}`,
             );
             const validatedData: LoginUserDTO = LoginUserSchema.parse(req.body);
-            const data = await this.authService.loginUser(req, validatedData);
+            const data = await this.authService.login(req, validatedData);
             return customResponse.success(200, 'Login successful', data);
         } catch (error) {
             next(error);
@@ -29,14 +28,95 @@ export class AuthController {
     };
 
     public register = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
-        const customResponse = new CustomResponse(res);
+        const customResponse : CustomResponse = new CustomResponse(res);
         try {
-            this.logger.info('Register endpoint hit');
+            this.logger.info(
+                `request path: ${req.path} hit with body: ${JSON.stringify(req.body)}`,
+            );
             const validatedData: CreateEmailDTO = CreateEmailSchema.parse(req.body);
-            const data = await this.authService.createUserEmail(req, validatedData);
-            return customResponse.success(200, 'Register successful', { user: data });
+            const message : string = await this.authService.createUserEmail(req, validatedData);
+            return customResponse.success(200, message || 'Registration successful');
         } catch (error) {
             next(error);
         }
     };
+
+    public verifyEmail = async (req: Request, res : Response, next: NextFunction): Promise<any> => {
+        const customResponse : CustomResponse = new CustomResponse(res);
+        try {
+            this.logger.info(
+                `request path: ${req.path} hit with body: ${JSON.stringify(req.body)}`,
+            );
+            const validatedData: VerifyEmailDTO = VerifyEmailSchema.parse(req.body);
+            const data : string = await this.authService.verifyEmail(req, validatedData);
+            return customResponse.success(200, data);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    public createAccount = async (req: Request, res : Response, next: NextFunction): Promise<any> => {
+        const customResponse : CustomResponse = new CustomResponse(res);
+        try {
+            this.logger.info(
+                `request path: ${req.path} hit with body: ${JSON.stringify(req.body)}`,
+            );
+            const validatedData: CreateUserDTO = CreateUserSchema.parse(req.body);
+            const data : UserData = await this.authService.createUserAccount(req, validatedData);
+            return customResponse.success(200, "User account Created Successfully!",data);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    public initiatePasswordReset = async (req: Request, res : Response, next: NextFunction): Promise<any> => {
+        const customResponse : CustomResponse = new CustomResponse(res);
+        try {
+            this.logger.info(
+                `request path: ${req.path} hit with body: ${JSON.stringify(req.body)}`,
+            );
+            const userEmail : string = req.body?.email;
+
+            if (!userEmail) {
+                throw new BadRequestError(req, `Email field is required`);
+            }
+
+            const message : string = await this.authService.initiatePasswordReset(req, userEmail);
+            return customResponse.success(200, message);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    public verifyPasswordResetToken = async (req: Request, res : Response, next: NextFunction): Promise<any> => {
+        const customResponse : CustomResponse = new CustomResponse(res);
+        try {
+            this.logger.info(
+                `request path: ${req.path} hit with body: ${JSON.stringify(req.body)}`,
+            );
+            const validatedData: VerifyEmailDTO = VerifyEmailSchema.parse(req.body);
+            const message : string = await this.authService.verifyPasswordResetToken(req, validatedData);
+
+            return customResponse.success(200, message);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    public resetPassword = async (req: Request, res : Response, next: NextFunction): Promise<any> => {
+        const customResponse : CustomResponse = new CustomResponse(res);
+        try {
+            this.logger.info(
+                `request path: ${req.path} hit with body: ${JSON.stringify(req.body)}`,
+            );
+            const validatedData: ResetPasswordDto = ResetPasswordSchema.parse(req.body);
+            const message : string = await this.authService.resetPassword(req, validatedData);
+
+            return customResponse.success(200, message);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+
 }

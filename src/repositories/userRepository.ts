@@ -1,13 +1,16 @@
-import { CreateEmailDTO, LoginUserDTO, SetPasswordDTO, UpdateNameDTO } from 'dtos/auth.dto';
+import { CreateEmailDTO, LoginUserDTO, UpdateNameDTO, UserData } from 'dtos/auth.dto';
 import mongoose from 'mongoose';
 import { User, IUser } from 'models/User';
 import { Service, Inject } from 'typedi';
-import { generateHash, VerifyPassword } from 'utils/bcrypt';
 import { LoggerService } from 'config/winston.logger';
+import BCrypt from 'utils/bcrypt';
 
 @Service('userRepository')
 export class UserRepository {
-    constructor(@Inject('logger') private logger: LoggerService) {}
+    constructor(
+        @Inject('logger') private logger: LoggerService,
+        @Inject('bcrypt') private bcrypt : BCrypt
+    ) {}
 
     async findUserByEmail(email: string): Promise<IUser | null> {
         try {
@@ -35,21 +38,6 @@ export class UserRepository {
             return user;
         } catch (error) {
             this.logger.error(`Error creating user: ${error}`);
-            throw error;
-        }
-    }
-
-    async createUserPassword(createPasswordDto: SetPasswordDTO): Promise<void> {
-        try {
-            const user: IUser | null = await this.findUserByEmail(createPasswordDto.email);
-            if (!user) {
-                throw new Error('User not found');
-            }
-
-            user.password = await generateHash(createPasswordDto.password);
-            user.save();
-        } catch (error) {
-            this.logger.error(`Error creating password ${error}`);
             throw error;
         }
     }
@@ -83,10 +71,21 @@ export class UserRepository {
                 return false;
             }
 
-            return await VerifyPassword(loginRequestDTO.password, user.password);
+            const status : boolean = await this.bcrypt.verifyPassword(loginRequestDTO.password, user.password);
+            this.logger.info(`status: ${status}`)
+            return status;
         } catch (error) {
             this.logger.error(`Password verification failed: ${error}`);
             throw error;
+        }
+    }
+
+    getUserDetails(user : IUser)  : UserData{
+        return {
+            id : user.id,
+            firstName : user.firstName,
+            lastName : user.lastName,
+            email : user.email
         }
     }
 }
