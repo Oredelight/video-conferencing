@@ -1,0 +1,15 @@
+export declare const PORT: string;
+export declare const DB_URL: string;
+export declare const DB_NAME: string;
+export declare const JWT_SECRET: string;
+export declare const JWT_EXPIRATION: number;
+export declare const REFRESH_TOKEN_EXPIRATION: number;
+export declare const REDIS_URL: string;
+export declare const REDIS_PASSWORD: string;
+export declare const REDIS_HOST: string;
+export declare const REDIS_PORT: number;
+export declare const GMAIL_PASSWORD: string;
+export declare const GMAIL_USERNAME: string;
+export declare const GOOGLE_CLIENT_ID: string;
+export declare const GOOGLE_CLIENT_SECRET: string;
+export declare const SESSION_SECRET: string;
