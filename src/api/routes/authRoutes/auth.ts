@@ -22,10 +22,6 @@
  *           type: string
  *           example: Invalid email or token
  */
-
-
-
-
 import { Router } from 'express';
 import Container from 'typedi';
 import { AuthController } from 'controllers/authController';
