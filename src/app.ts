@@ -33,7 +33,7 @@ app.use(
 
 // this is a temporary fix for CORS issues, will come back and fix it properly soon
 app.use(cors({
-    origin: process.env.CORS_ORIGIN || '*',
+    origin: CORS_ORIGIN || '*',
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     credentials: true,
 }));
