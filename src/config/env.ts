@@ -1,5 +1,6 @@
 import dotenv from 'dotenv';
-dotenv.config();
+import path from 'path';
+dotenv.config({path: path.resolve( __dirname, '../../.env')});
 
 export const PORT = process.env.BACKEND_SERVER_PORT!;
 export const DB_URL = process.env.DB_URL!;
