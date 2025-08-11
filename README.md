@@ -42,7 +42,7 @@ Start in Development Mode (with watch)
 
 ```bash
 
-yarn start:dev
+yarn start:server
 
 ```
 
