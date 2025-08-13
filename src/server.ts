@@ -9,6 +9,9 @@ import { Container } from 'typedi';
 import { transporter } from 'config/emailConfig';
 import EmailService from 'services/emailService';
 
+
+
+
 let connection: mongoose.Mongoose;
 const logger = Container.get<LoggerService>('logger');
 const emailService = new EmailService(logger);
@@ -39,7 +42,7 @@ async function startServer(): Promise<void> {
 
 startServer();
 
-// Graceful shutdown
+
 process.on('SIGINT', async () => {
     logger.info('SIGINT received. Closing MongoDB connection.');
     await mongoose.connection.close();
