@@ -19,20 +19,20 @@ import { BadRequestError } from '../utils/shared/customErrorClasses';
 @Service()
 export class RoomController {
   constructor(
-    @Inject('roomService') private roomService: RoomService, // Keep as RoomService type
+    @Inject('roomService') private roomService: RoomService, 
     @Inject('logger') private logger: Logger,
   ) {}
 
-  // Create a new room
+  
   public createRoom = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const customResponse = new CustomResponse(res);
     try {
       this.logger.info(`Creating room request: ${JSON.stringify(req.body)}`);
       
-      // Validate request body
+    
       const validatedData: CreateRoomDTO = CreateRoomSchema.parse(req.body);
       
-      // Get hostId from authenticated user (set by auth middleware)
+  
       const hostId = (req as any).user._id;
       
       const room = await this.roomService.createRoom(validatedData, hostId);
@@ -42,13 +42,13 @@ export class RoomController {
     }
   };
 
-  // Get all rooms with optional filtering
+  
   public getAllRooms = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const customResponse = new CustomResponse(res);
     try {
       this.logger.info('Fetching all rooms');
       
-      // Build filter from query parameters
+  
       const filter: any = {};
       if (req.query.status) filter.status = req.query.status;
       if (req.query.tag) filter.tag = req.query.tag;
@@ -63,7 +63,7 @@ export class RoomController {
     }
   };
 
-  // Get room by ID
+  
   public getRoomById = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const customResponse = new CustomResponse(res);
     try {
@@ -101,7 +101,7 @@ export class RoomController {
     }
   };
 
-  // Delete room
+  
   public deleteRoom = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const customResponse = new CustomResponse(res);
     try {
@@ -119,7 +119,7 @@ export class RoomController {
     }
   };
 
-  // Add participant to room
+  
   public addParticipant = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const customResponse = new CustomResponse(res);
     try {
@@ -139,7 +139,7 @@ export class RoomController {
     }
   };
 
-  // Remove participant from room
+
   public removeParticipant = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const customResponse = new CustomResponse(res);
     try {
@@ -159,7 +159,7 @@ export class RoomController {
     }
   };
 
-  // Get rooms by host
+
   public getRoomsByHost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const customResponse = new CustomResponse(res);
     try {
@@ -173,7 +173,7 @@ export class RoomController {
     }
   };
 
-  // Get rooms where user is a participant
+  
   public getRoomsByParticipant = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const customResponse = new CustomResponse(res);
     try {
@@ -187,7 +187,7 @@ export class RoomController {
     }
   };
 
-  // Get upcoming rooms for user
+  
   public getUpcomingRooms = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const customResponse = new CustomResponse(res);
     try {

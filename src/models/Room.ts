@@ -1,4 +1,3 @@
-    // src/models/Room.ts
 import { Schema, model, Document } from 'mongoose';
 
 export enum RoomStatus {
