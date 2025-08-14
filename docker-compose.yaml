@@ -19,7 +19,6 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-
   mongo-express:
     image: mongo-express
     container_name: mongo-admin
@@ -33,7 +32,6 @@ services:
       ME_CONFIG_MONGODB_ADMINPASSWORD: ${ADMIN_DEFAULT_PASSWORD}
       ME_CONFIG_MONGODB_URL: mongodb://${DB_USERNAME}:${DB_PASSWORD}@mongodb:27017/
       ME_CONFIG_BASICAUTH: 'false'
-
     networks:
       - mongo-net
     depends_on:
@@ -50,16 +48,8 @@ services:
       - .env
     volumes:
       - redis_data:/data
-
-  # redis_insight:
-  #   image: redis/redisinsight:2
-  #   container_name: redis_insight
-  #   restart: always
-  #   ports:
-  #     - "5540:5540"
-  #   volumes:
-  #     - redis_insight_data:/db
-
+    networks:
+      - mongo-net
 
 networks:
   mongo-net:
@@ -67,6 +57,5 @@ networks:
 
 volumes:
   redis_data:
-  redis_insight_data:
   mongo_data:
     driver: local
