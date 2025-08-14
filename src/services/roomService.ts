@@ -1,4 +1,3 @@
-// src/services/roomService.ts
 import { Service, Inject } from 'typedi';
 import { Room, IRoom, RoomStatus } from '../models/Room';
 import { LoggerService } from '../config/winston.logger'; 
@@ -24,7 +23,7 @@ export default class RoomService {
       participants: [hostId] 
     });
 
-    const savedRoom = await newRoom.save();
+    const savedRoom = await newRoom.save({ w: 1 });
     this.logger.info(`Room created successfully with ID: ${savedRoom._id}`);
     return savedRoom;
   }

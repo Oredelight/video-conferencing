@@ -1,4 +1,3 @@
-// src/dtos/room.dto.ts
 import { z } from 'zod';
 import { RoomStatus } from '../models/Room';
 
@@ -12,18 +11,21 @@ const baseRoomSchema = {
   roomImage: z.string().url('Invalid image URL').optional().or(z.literal('')),
   status: RoomStatusEnum.optional(),
   isPrivateRoom: z.boolean().default(false),
-  roomStartTime: z.date({
-    required_error: 'Start time is required',
-    invalid_type_error: 'Invalid start time'
-  }),
+  roomStartTime: z.string().min(1, 'Start time is required').refine(
+    (val) => !isNaN(Date.parse(val)),
+    { message: "Invalid date format" }
+  ).transform((val) => new Date(val)),
   duration: z.number({
     required_error: 'Duration is required',
     invalid_type_error: 'Duration must be a number'
   }).min(1, 'Duration must be at least 1 minute').max(480, 'Duration cannot exceed 8 hours'),
-  roomEndTime: z.date().optional()
+  roomEndTime: z.string().optional().refine(
+    (val) => !val || !isNaN(Date.parse(val)),
+    { message: "Invalid date format" }
+  ).transform((val) => val ? new Date(val) : undefined)
 };
 
-// Create room DTO
+
 export const CreateRoomSchema = z.object({
   ...baseRoomSchema
 }).refine(data => {
@@ -37,7 +39,7 @@ export const CreateRoomSchema = z.object({
   path: ['roomEndTime']
 });
 
-// Update room DTO
+
 export const UpdateRoomSchema = z.object({
   title: baseRoomSchema.title.optional(),
   description: baseRoomSchema.description.optional(),
@@ -59,12 +61,12 @@ export const UpdateRoomSchema = z.object({
   path: ['roomEndTime']
 });
 
-// Add participant DTO
+
 export const AddParticipantSchema = z.object({
   userId: z.string().min(1, 'User ID is required')
 });
 
-// Remove participant DTO
+
 export const RemoveParticipantSchema = z.object({
   userId: z.string().min(1, 'User ID is required')
 });

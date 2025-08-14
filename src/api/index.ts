@@ -7,6 +7,6 @@ import googleOauthRouter from './routes/authRoutes/oauth';
 const app: Router = Router();
 app.use('/auth', authRouter);
 app.use('/auth', googleOauthRouter);
-app.use('/api/rooms', roomRouter);
+app.use('/rooms', roomRouter);
 
 export default app;

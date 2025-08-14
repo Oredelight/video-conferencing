@@ -4,7 +4,7 @@ import app from './app';
 import { loadDependencies } from './config/dependencyInjection';
 import dbConnection from './config/databaseConfig';
 import mongoose from 'mongoose';
-import { PORT } from './config/env'; // centralized env config
+import { PORT } from './config/env'; 
 import { Container } from 'typedi';
 import { transporter } from 'config/emailConfig';
 import EmailService from 'services/emailService';

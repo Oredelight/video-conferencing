@@ -6,7 +6,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "tsc --build",
     "start": "node -r tsconfig-paths/register dist/server.js",
-    "start:server": "nodemon --watch src --ext ts,json --exec \"ts-node -r tsconfig-paths/register src/server.ts\"",
+    "start:server": "ts-node -r tsconfig-paths/register src/server.ts",
     "start:workers": "ts-node -r tsconfig-paths/register src/jobs/workers.ts",
     "start:dev": "concurrently \"yarn start:dev\" \"yarn start:workers\"",
     "lint": "eslint \"src/**/*.ts\"",

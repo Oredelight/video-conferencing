@@ -1,7 +1,6 @@
-// src/controllers/roomController.ts
 import { Service, Inject } from 'typedi';
 import { Request, Response, NextFunction } from 'express';
-import RoomService from '../services/roomService'; // Change to default import
+import RoomService from '../services/roomService'; 
 import { Logger } from 'winston';
 import { 
   CreateRoomDTO, 
@@ -67,10 +66,10 @@ export class RoomController {
   public getRoomById = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const customResponse = new CustomResponse(res);
     try {
-      const { roomId } = req.params;
-      this.logger.info(`Fetching room with ID: ${roomId}`);
-      
-      const room = await this.roomService.getRoomById(roomId);
+      const { id } = req.params;
+      this.logger.info(`Fetching room with ID: ${id}`);
+
+      const room = await this.roomService.getRoomById(id);
       if (!room) {
         throw new BadRequestError(req, 'Room not found');
       }
@@ -81,16 +80,16 @@ export class RoomController {
     }
   };
 
-  // Update room
+  
   public updateRoom = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const customResponse = new CustomResponse(res);
     try {
-      const { roomId } = req.params;
-      this.logger.info(`Updating room ${roomId}: ${JSON.stringify(req.body)}`);
+      const { id } = req.params;
+      this.logger.info(`Updating room ${id}: ${JSON.stringify(req.body)}`);
       
       const validatedData: UpdateRoomDTO = UpdateRoomSchema.parse(req.body);
-      
-      const room = await this.roomService.updateRoom(roomId, validatedData);
+
+      const room = await this.roomService.updateRoom(id, validatedData);
       if (!room) {
         throw new BadRequestError(req, 'Room not found');
       }
@@ -105,10 +104,10 @@ export class RoomController {
   public deleteRoom = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const customResponse = new CustomResponse(res);
     try {
-      const { roomId } = req.params;
-      this.logger.info(`Deleting room with ID: ${roomId}`);
-      
-      const deleted = await this.roomService.deleteRoom(roomId);
+      const { id } = req.params;
+      this.logger.info(`Deleting room with ID: ${id}`);
+
+      const deleted = await this.roomService.deleteRoom(id);
       if (!deleted) {
         throw new BadRequestError(req, 'Room not found');
       }
@@ -123,12 +122,12 @@ export class RoomController {
   public addParticipant = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const customResponse = new CustomResponse(res);
     try {
-      const { roomId } = req.params;
-      this.logger.info(`Adding participant to room ${roomId}: ${JSON.stringify(req.body)}`);
+      const { id } = req.params;
+      this.logger.info(`Adding participant to room ${id}: ${JSON.stringify(req.body)}`);
       
       const validatedData: AddParticipantDTO = AddParticipantSchema.parse(req.body);
       
-      const room = await this.roomService.addParticipant(roomId, validatedData);
+      const room = await this.roomService.addParticipant(id, validatedData);
       if (!room) {
         throw new BadRequestError(req, 'Room not found');
       }
@@ -143,12 +142,12 @@ export class RoomController {
   public removeParticipant = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const customResponse = new CustomResponse(res);
     try {
-      const { roomId } = req.params;
-      this.logger.info(`Removing participant from room ${roomId}: ${JSON.stringify(req.body)}`);
+      const { id } = req.params;
+      this.logger.info(`Removing participant from room ${id}: ${JSON.stringify(req.body)}`);
       
       const validatedData: RemoveParticipantDTO = RemoveParticipantSchema.parse(req.body);
-      
-      const room = await this.roomService.removeParticipant(roomId, validatedData);
+
+      const room = await this.roomService.removeParticipant(id, validatedData);
       if (!room) {
         throw new BadRequestError(req, 'Room not found');
       }
