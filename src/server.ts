@@ -4,10 +4,13 @@ import app from './app';
 import { loadDependencies } from './config/dependencyInjection';
 import dbConnection from './config/databaseConfig';
 import mongoose from 'mongoose';
-import { PORT } from './config/env'; // centralized env config
+import { PORT } from './config/env'; 
 import { Container } from 'typedi';
 import { transporter } from 'config/emailConfig';
 import EmailService from 'services/emailService';
+
+
+
 
 let connection: mongoose.Mongoose;
 const logger = Container.get<LoggerService>('logger');
@@ -39,7 +42,7 @@ async function startServer(): Promise<void> {
 
 startServer();
 
-// Graceful shutdown
+
 process.on('SIGINT', async () => {
     logger.info('SIGINT received. Closing MongoDB connection.');
     await mongoose.connection.close();
