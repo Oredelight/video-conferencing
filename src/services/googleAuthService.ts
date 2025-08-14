@@ -51,26 +51,4 @@ passport.use(
             }
         },
     ),
-);
-
-passport.serializeUser((user: Express.User, done) => {
-    // Store only the user id in the session
-    const userId = user as IUser;
-    done(null, userId.id);
-});
-
-passport.deserializeUser(async (id: string, done) => {
-    const logger: Logger = Container.get(Logger);
-    try {
-        const user = await User.findById(id);
-        if (!user) {
-            logger.error('No user data was found');
-            return done(new Error('No user is found'), false);
-        } else {
-            return done(null, user);
-        }
-    } catch (error) {
-        logger.error('Error occurred while deserializing user:', error);
-        return done(error, false);
-    }
-});
+)
