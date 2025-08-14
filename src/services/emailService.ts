@@ -23,7 +23,7 @@ export default class EmailService {
                 }    
             } as any);   
         } catch (error) {
-            this.logger.error(error);
+            this.logger.error(`Error sending verification email: ${error}`);
             throw error;
         }
 

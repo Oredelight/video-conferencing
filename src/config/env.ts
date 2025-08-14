@@ -1,5 +1,6 @@
 import dotenv from 'dotenv';
-dotenv.config();
+import path from 'path';
+dotenv.config({path: path.resolve( __dirname, '../../.env')});
 
 export const PORT = process.env.BACKEND_SERVER_PORT!;
 export const DB_URL = process.env.DB_URL!;
@@ -16,3 +17,5 @@ export const GMAIL_USERNAME = process.env.GMAIL_USERNAME!
 export const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID!
 export const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET!
 export const SESSION_SECRET = process.env.SESSION_SECRET!
+export const NODE_ENV = process.env.NODE_ENV!;
+export const CORS_ORIGIN = process.env.CORS_ORIGIN!;
