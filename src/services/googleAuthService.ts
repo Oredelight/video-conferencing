@@ -5,7 +5,6 @@ import { Logger } from 'winston';
 import Container from 'typedi';
 import { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } from '../config/env';
 
-
 passport.use(
     new GoogleStrategy(
         {

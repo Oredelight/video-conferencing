@@ -1,30 +1,36 @@
 import 'reflect-metadata';
 import { Request } from 'express';
-import { CreateEmailDTO, LoginUserData, LoginUserDTO, CreateUserDTO, UserData, VerifyEmailDTO, ResetPasswordDto} from 'dtos/auth.dto';
+import {
+    CreateEmailDTO,
+    LoginUserData,
+    LoginUserDTO,
+    CreateUserDTO,
+    UserData,
+    VerifyEmailDTO,
+    ResetPasswordDto,
+} from 'dtos/auth.dto';
 import { UserRepository } from 'repositories/userRepository';
-import  { Inject, Service } from 'typedi';
+import { Inject, Service } from 'typedi';
 import { IUser } from 'models/User';
 import { BadRequestError } from 'utils/shared/customErrorClasses';
 import { JwtService } from './jwtService';
 import BCrypt from 'utils/bcrypt';
 import { IAuthToken } from 'models/AuthToken';
 import { AuthTokenRepository } from 'repositories/tokenRepository';
-import {  userSignedUpQueue, resetPasswordEmailQueue } from 'jobs/queue';
+import { userSignedUpQueue, resetPasswordEmailQueue } from 'jobs/queue';
 
 @Service('authService')
-export class AuthService{
+export class AuthService {
     constructor(
         @Inject('userRepository') private userRepository: UserRepository,
-        @Inject('authTokenRepository') private authTokenRepository : AuthTokenRepository,
+        @Inject('authTokenRepository') private authTokenRepository: AuthTokenRepository,
         @Inject('jwtService') private jwtService: JwtService,
-        @Inject('bcrypt') private bycrypt : BCrypt
+        @Inject('bcrypt') private bycrypt: BCrypt,
     ) {}
 
     //Test method
-    async createUserEmail(request: Request, createEmailDto: CreateEmailDTO) : Promise<string> {
-        const user: IUser | null = await this.userRepository.findUserByEmail(
-            createEmailDto.email,
-        );
+    async createUserEmail(request: Request, createEmailDto: CreateEmailDTO): Promise<string> {
+        const user: IUser | null = await this.userRepository.findUserByEmail(createEmailDto.email);
 
         if (user) {
             throw new BadRequestError(
@@ -32,15 +38,15 @@ export class AuthService{
                 `User with email ${createEmailDto.email} already exists.`,
             );
         }
-        const newUser : IUser = await this.userRepository.createUserBasic(createEmailDto);
-        const token : IAuthToken = await this.authTokenRepository.createToken(newUser);
-        
-        await userSignedUpQueue.add('send-verification-email', {newUser, token});
+        const newUser: IUser = await this.userRepository.createUserBasic(createEmailDto);
+        const token: IAuthToken = await this.authTokenRepository.createToken(newUser);
+
+        await userSignedUpQueue.add('send-verification-email', { newUser, token });
 
         return `Please check your email ${createEmailDto.email} for the verification code`;
     }
 
-    async verifyEmail(request : Request, verifyUserEmailDTO: VerifyEmailDTO): Promise<string> {
+    async verifyEmail(request: Request, verifyUserEmailDTO: VerifyEmailDTO): Promise<string> {
         const user: IUser | null = await this.userRepository.findUserByEmail(
             verifyUserEmailDTO.email,
         );
@@ -52,45 +58,44 @@ export class AuthService{
             );
         }
 
-        const token : IAuthToken | null = await this.authTokenRepository.findByToken(verifyUserEmailDTO.token);
+        const token: IAuthToken | null = await this.authTokenRepository.findByToken(
+            verifyUserEmailDTO.token,
+        );
 
-        if(!token || !(await this.authTokenRepository.validateToken(token, user))) 
-            throw new BadRequestError(request, "Invalid token!")
+        if (!token || !(await this.authTokenRepository.validateToken(token, user)))
+            throw new BadRequestError(request, 'Invalid token!');
 
         user.isActivated = true;
         await user.save();
 
         await this.authTokenRepository.invalidateToken(token.token);
 
-        return "User email verified successfully!";
-
+        return 'User email verified successfully!';
     }
 
     async createUserAccount(request: Request, createUserDTO: CreateUserDTO): Promise<UserData> {
-        const user : IUser | null = await this.userRepository.findUserByEmail(createUserDTO.email);
+        const user: IUser | null = await this.userRepository.findUserByEmail(createUserDTO.email);
 
-        if (!user)   
-        throw new BadRequestError(
-            request,
-            `User with email ${createUserDTO.email} does not exist.`,
-        );
+        if (!user)
+            throw new BadRequestError(
+                request,
+                `User with email ${createUserDTO.email} does not exist.`,
+            );
 
-        if(!user.isActivated) throw new BadRequestError(request, "Please verify your email before proceeding!");
+        if (!user.isActivated)
+            throw new BadRequestError(request, 'Please verify your email before proceeding!');
 
         user.firstName = createUserDTO.firstName;
         user.lastName = createUserDTO.lastName;
         user.password = await this.bycrypt.generateHash(createUserDTO.password);
         await user.save();
 
-        const userData : UserData = this.userRepository.getUserDetails(user);
+        const userData: UserData = this.userRepository.getUserDetails(user);
         return userData;
-
     }
 
-    async login(request: Request, loginUserDto: LoginUserDTO) : Promise<LoginUserData> {
-        const user: IUser | null = await this.userRepository.findUserByEmail(
-            loginUserDto.email,
-        );
+    async login(request: Request, loginUserDto: LoginUserDTO): Promise<LoginUserData> {
+        const user: IUser | null = await this.userRepository.findUserByEmail(loginUserDto.email);
 
         if (!user)
             throw new BadRequestError(
@@ -98,35 +103,40 @@ export class AuthService{
                 `User with email ${loginUserDto.email} does not exist.`,
             );
 
-        if (!(await this.userRepository.verifyUserPassword(loginUserDto))) 
-            throw new BadRequestError(request, "Invalid Password or Email, please try again!");
-        
+        if (!(await this.userRepository.verifyUserPassword(loginUserDto)))
+            throw new BadRequestError(request, 'Invalid Password or Email, please try again!');
+
         return {
-            token : await this.jwtService.generateToken(user),
-            refreshToken : await this.jwtService.generateRefreshToken(user),
-            userData : {
-                id : user.id,
-                firstName : user.firstName,
-                lastName : user.lastName,
-                email : user.email
-            }
-        }
+            token: await this.jwtService.generateToken(user),
+            refreshToken: await this.jwtService.generateRefreshToken(user),
+            userData: {
+                id: user.id,
+                firstName: user.firstName,
+                lastName: user.lastName,
+                email: user.email,
+            },
+        };
     }
 
-    async initiatePasswordReset(request : Request, email: string): Promise<string> {
-        const user : IUser | null = await this.userRepository.findUserByEmail(email);
+    async initiatePasswordReset(request: Request, email: string): Promise<string> {
+        const user: IUser | null = await this.userRepository.findUserByEmail(email);
 
-        if (!user) throw new BadRequestError(request, `User with email ${email} does not exist!`)
-        
-        const token : IAuthToken = await this.authTokenRepository.createToken(user);
+        if (!user) throw new BadRequestError(request, `User with email ${email} does not exist!`);
+
+        const token: IAuthToken = await this.authTokenRepository.createToken(user);
         //use a job to send a message
         // await resetPasswordInitiationQueue.add("send-passwordReset-email", {user, token})
-        await resetPasswordEmailQueue.add('initiatePasswordReset', {user, token});
-        return "Password reset email sent successfully!";
+        await resetPasswordEmailQueue.add('initiatePasswordReset', { user, token });
+        return 'Password reset email sent successfully!';
     }
 
-    async verifyPasswordResetToken(request: Request, verifyPasswordResetDTO : VerifyEmailDTO): Promise<string> {
-        const user : IUser | null = await this.userRepository.findUserByEmail(verifyPasswordResetDTO.email);
+    async verifyPasswordResetToken(
+        request: Request,
+        verifyPasswordResetDTO: VerifyEmailDTO,
+    ): Promise<string> {
+        const user: IUser | null = await this.userRepository.findUserByEmail(
+            verifyPasswordResetDTO.email,
+        );
         if (!user) {
             throw new BadRequestError(
                 request,
@@ -134,16 +144,19 @@ export class AuthService{
             );
         }
 
-        const token : IAuthToken | null = await this.authTokenRepository.findByToken(verifyPasswordResetDTO.token);
-        if(!token || !(await this.authTokenRepository.validateToken(token, user))) 
-            throw new BadRequestError(request, "Invalid token!")
+        const token: IAuthToken | null = await this.authTokenRepository.findByToken(
+            verifyPasswordResetDTO.token,
+        );
+        if (!token || !(await this.authTokenRepository.validateToken(token, user)))
+            throw new BadRequestError(request, 'Invalid token!');
         await this.authTokenRepository.invalidateToken(token.token);
-        return "Token verified successfully!";
-
+        return 'Token verified successfully!';
     }
 
     async resetPassword(request: Request, resetPasswordDTO: ResetPasswordDto): Promise<string> {
-        const user : IUser | null = await this.userRepository.findUserByEmail(resetPasswordDTO.email);
+        const user: IUser | null = await this.userRepository.findUserByEmail(
+            resetPasswordDTO.email,
+        );
         if (!user) {
             throw new BadRequestError(
                 request,
@@ -151,15 +164,12 @@ export class AuthService{
             );
         }
 
-        if(resetPasswordDTO.password != resetPasswordDTO.rePassword)
-            throw new BadRequestError(
-                request,
-                `Password and rePassword must match!`
-            );
-        
+        if (resetPasswordDTO.password != resetPasswordDTO.rePassword)
+            throw new BadRequestError(request, `Password and rePassword must match!`);
+
         user.password = await this.bycrypt.generateHash(resetPasswordDTO.password);
         await user.save();
 
-        return "Password updated successfully!"
+        return 'Password updated successfully!';
     }
 }
