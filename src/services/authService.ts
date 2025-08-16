@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { Request } from 'express';
+import { Request, Response } from 'express';
 import {
     CreateEmailDTO,
     LoginUserData,
@@ -18,6 +18,7 @@ import BCrypt from 'utils/bcrypt';
 import { IAuthToken } from 'models/AuthToken';
 import { AuthTokenRepository } from 'repositories/tokenRepository';
 import { userSignedUpQueue, resetPasswordEmailQueue } from 'jobs/queue';
+import { NODE_ENV, REFRESH_TOKEN_EXPIRATION } from '@/config/env';
 
 @Service('authService')
 export class AuthService {
@@ -94,7 +95,7 @@ export class AuthService {
         return userData;
     }
 
-    async login(request: Request, loginUserDto: LoginUserDTO): Promise<LoginUserData> {
+    async login(request: Request, response: Response, loginUserDto: LoginUserDTO): Promise<LoginUserData> {
         const user: IUser | null = await this.userRepository.findUserByEmail(loginUserDto.email);
 
         if (!user)
@@ -106,9 +107,16 @@ export class AuthService {
         if (!(await this.userRepository.verifyUserPassword(loginUserDto)))
             throw new BadRequestError(request, 'Invalid Password or Email, please try again!');
 
+        const refreshToken = await this.jwtService.generateRefreshToken(user);
+        response.cookie('jwt', refreshToken, {
+            httpOnly: true,
+            secure: NODE_ENV === 'production',
+            sameSite: 'none',
+            maxAge: REFRESH_TOKEN_EXPIRATION * 1000 //in milliseconds
+        });
+
         return {
             token: await this.jwtService.generateToken(user),
-            refreshToken: await this.jwtService.generateRefreshToken(user),
             userData: {
                 id: user.id,
                 firstName: user.firstName,

@@ -2,16 +2,18 @@ import 'reflect-metadata';
 import { Request, Response, NextFunction } from 'express';
 import { Service, Inject } from 'typedi';
 import { Logger } from 'winston';
-import CustomResponse from '../utils/shared/CustomResponse';
 import { UserDataSchema, UserData } from 'dtos/auth.dto';
 import { JwtService } from 'services/jwtService';
-import { Container } from 'typedi';
 import { UserNotFoundError } from 'utils/shared/customErrorClasses';
 import { IUser } from 'models/User';
+import { NODE_ENV, REFRESH_TOKEN_EXPIRATION } from '@/config/env';
 
 @Service()
 export class OauthController {
-    constructor(@Inject('logger') private logger: Logger) {}
+    constructor(
+        @Inject('logger') private logger: Logger,
+        @Inject('jwtService') private jwtService: JwtService
+    ) {}
 
     public login = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
         try {
@@ -22,27 +24,29 @@ export class OauthController {
         }
     };
 
-    public redirectSuccess = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
-        const customResponse = new CustomResponse(res);
-        const jwtService = Container.get(JwtService);
+    public redirectSuccess = async (request: Request, response: Response, next: NextFunction): Promise<any> => {
         try {
-            if(!req.user){
+            if(!request.user){
                 throw new UserNotFoundError(
-                    req,
+                    request,
                     'User data not received'
                 )
             }
-            const userData: UserData = UserDataSchema.parse(req.user);
-            const token = jwtService.generateToken(req.user as IUser);
-            const refreshToken = jwtService.generateRefreshToken(req.user as IUser);
-            const response = {
+            const userData: UserData = UserDataSchema.parse(request.user);
+            const token = await this.jwtService.generateToken(request.user as IUser);
+            const refreshToken = await this.jwtService.generateRefreshToken(request.user as IUser);
+            response.cookie('jwt', refreshToken, {
+                        httpOnly: true,
+                        secure: NODE_ENV === 'production',
+                        sameSite: 'none',
+                        maxAge: REFRESH_TOKEN_EXPIRATION * 1000 //in milliseconds
+                });
+
+            this.logger.info('Successfully logged in user');
+            return {
                 token,
-                refreshToken,
                 userData
             };
-
-             this.logger.info('Successfully logged in user');
-            return customResponse.success(200, 'Successfully saved and retrieved user data', response);
 
         } catch (error) {
             next(error);

@@ -3,14 +3,14 @@ import passport from 'passport';
 import { User, IUser, AccountType } from '../models/User';
 import { Logger } from 'winston';
 import Container from 'typedi';
-import { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } from '../config/env';
+import { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, NODE_ENV, GOOGLE_REDIRECT_URI } from '../config/env'; 
 
 passport.use(
     new GoogleStrategy(
         {
             clientID: GOOGLE_CLIENT_ID,
             clientSecret: GOOGLE_CLIENT_SECRET,
-            callbackURL: '/auth/google/redirect',
+            callbackURL: NODE_ENV === 'production'? GOOGLE_REDIRECT_URI : 'http://localhost:5000/api/v1/auth/google/redirect',
             scope: ['profile', 'email'],
         },
         async (

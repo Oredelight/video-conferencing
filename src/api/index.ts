@@ -1,15 +1,16 @@
 import 'reflect-metadata';
-import { Router, Request, Response } from 'express';
+import { Router } from 'express';
 import authRouter from './routes/authRoutes/auth';
-import roomRouter from './routes/roomRoutes/room';
-
+// import roomRouter from './routes/roomRoutes/room';
 import googleOauthRouter from './routes/authRoutes/oauth';
-import { AuthMiddlewareHandler } from '../middlewares/authMiddleware';
+import { AuthMiddleware } from '../middlewares/authMiddleware';
 import { Container } from 'typedi';
 
+
 const app: Router = Router();
-const securityMiddleware = Container.get(AuthMiddlewareHandler);
+const authMiddleware = Container.get(AuthMiddleware);
 app.use('/auth', authRouter);
 app.use('/auth', googleOauthRouter);
+app.get('/refresh-token', authMiddleware.refreshToken);
 
 export default app;

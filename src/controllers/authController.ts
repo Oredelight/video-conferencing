@@ -1,5 +1,5 @@
 import { Service, Inject } from 'typedi';
-import { Request, Response, NextFunction, Router } from 'express';
+import { Request, Response, NextFunction } from 'express';
 import { Logger } from 'winston';
 import { AuthService } from 'services/authService';
 import CustomResponse from 'utils/shared/CustomResponse';
@@ -32,7 +32,7 @@ export class AuthController {
                 `request path: ${req.path} hit with body: ${JSON.stringify(req.body)}`,
             );
             const validatedData: LoginUserDTO = LoginUserSchema.parse(req.body);
-            const data = await this.authService.login(req, validatedData);
+            const data = await this.authService.login(req,res, validatedData);
             return customResponse.success(200, 'Login successful', data);
         } catch (error) {
             next(error);

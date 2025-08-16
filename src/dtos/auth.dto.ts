@@ -50,7 +50,6 @@ export type UserData = z.infer<typeof UserDataSchema>;
 
 export const LoginUserDataSchema = z.object({
     token: z.string(),
-    refreshToken: z.string(),
     userData: UserDataSchema,
 });
 export type LoginUserData = z.infer<typeof LoginUserDataSchema>;
