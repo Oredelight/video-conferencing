@@ -24,10 +24,10 @@ async function startServer(): Promise<void> {
         connection = await dbConnection(logger);
         logger.info('Database connected successfully.');
 
-        if(await transporter.verify()) {
-            logger.info("Email transporter successfully initialized!");
-        } else{
-            logger.info("Email Transporter failed initialization failed!");
+        if (await transporter.verify()) {
+            logger.info('Email transporter successfully initialized!');
+        } else {
+            logger.info('Email Transporter failed initialization failed!');
             process.exit(1);
         }
 

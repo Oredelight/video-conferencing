@@ -9,7 +9,7 @@ import BCrypt from 'utils/bcrypt';
 export class UserRepository {
     constructor(
         @Inject('logger') private logger: LoggerService,
-        @Inject('bcrypt') private bcrypt : BCrypt
+        @Inject('bcrypt') private bcrypt: BCrypt,
     ) {}
 
     async findUserByEmail(email: string): Promise<IUser | null> {
@@ -71,8 +71,11 @@ export class UserRepository {
                 return false;
             }
 
-            const status : boolean = await this.bcrypt.verifyPassword(loginRequestDTO.password, user.password);
-            this.logger.info(`status: ${status}`)
+            const status: boolean = await this.bcrypt.verifyPassword(
+                loginRequestDTO.password,
+                user.password,
+            );
+            this.logger.info(`status: ${status}`);
             return status;
         } catch (error) {
             this.logger.error(`Password verification failed: ${error}`);
@@ -80,12 +83,12 @@ export class UserRepository {
         }
     }
 
-    getUserDetails(user : IUser)  : UserData{
+    getUserDetails(user: IUser): UserData {
         return {
-            id : user.id,
-            firstName : user.firstName,
-            lastName : user.lastName,
-            email : user.email
-        }
+            id: user.id,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            email: user.email,
+        };
     }
 }

@@ -1,29 +1,15 @@
 import Redis from 'ioredis';
-import { REDIS_URL, REDIS_PASSWORD } from './env';
+import { REDIS_PORT, REDIS_PASSWORD, REDIS_HOST } from "config/env";
 
-
-export const redisInstance = new Redis(REDIS_URL, {
-  maxRetriesPerRequest: null, 
-  enableReadyCheck: false, 
-  password: REDIS_PASSWORD,
-  tls: REDIS_URL.startsWith('rediss://') ? {} : undefined,
-  connectTimeout: 30000,
-  commandTimeout: 10000
-});
-
-redisInstance.on('connect', () => {
-  console.log('Redis connected successfully');
-});
-
-redisInstance.on('error', (err) => {
-  console.error('Redis error:', err);
-});
-
-export function getNewRedisInstance(): Redis {
-  return new Redis(REDIS_URL, {
-    maxRetriesPerRequest: null,
-    enableReadyCheck: false,
+const options :Object = {
     password: REDIS_PASSWORD,
-    tls: REDIS_URL.startsWith('rediss://') ? {} : undefined
-  });
+    host: REDIS_HOST,
+    port: REDIS_PORT,
+    maxRetriesPerRequest: null
 }
+export function getNewRedisInstance() : Redis{
+    return new Redis(options)
+}
+
+export const redisInstance : Redis = new Redis(options)
+  
