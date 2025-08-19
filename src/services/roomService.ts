@@ -2,30 +2,34 @@ import { Service, Inject } from 'typedi';
 import { Room, IRoom, RoomStatus } from '../models/Room';
 import { LoggerService } from '../config/winston.logger'; 
 import { CreateRoomDTO, UpdateRoomDTO, AddParticipantDTO, RemoveParticipantDTO } from '../dtos/room.dto';
+import { meetingRepository } from '@/repositories/meetingRepository';
 
 @Service('roomService')
 export default class RoomService {
   constructor(
-    @Inject('logger') private logger: LoggerService 
+    @Inject('logger') private logger: LoggerService,
+    @Inject('meetingRepository') private meetingRepository: meetingRepository
   ) {}
 
   async createRoom(roomData: CreateRoomDTO, hostId: string): Promise<IRoom> {
     this.logger.info(`Creating new room for host: ${hostId}`);
 
     // Added this to Calculate roomEndTime if not provided
-    const roomEndTime = roomData.roomEndTime ||
+    const roomEndTime : Date = roomData.roomEndTime ||
       new Date(roomData.roomStartTime.getTime() + roomData.duration * 60000);
     
-    const newRoom = new Room({
+    //TODO:change type from any
+    const newRoomData :any = {
       ...roomData,
       hostId,
       roomEndTime,
       participants: [hostId] 
-    });
+    };
 
-    const savedRoom = await newRoom.save({ w: 1 });
-    this.logger.info(`Room created successfully with ID: ${savedRoom._id}`);
-    return savedRoom;
+    const newRoom : IRoom = await this.meetingRepository.createRoom(newRoomData)
+
+    this.logger.info(`Room created successfully with ID: ${newRoom._id}`);
+    return newRoom;
   }
 
 

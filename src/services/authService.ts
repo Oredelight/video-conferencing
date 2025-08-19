@@ -29,7 +29,6 @@ export class AuthService {
         @Inject('bcrypt') private bycrypt: BCrypt,
     ) {}
 
-    //Test method
     async createUserEmail(request: Request, createEmailDto: CreateEmailDTO): Promise<string> {
         const user: IUser | null = await this.userRepository.findUserByEmail(createEmailDto.email);
 
@@ -132,8 +131,7 @@ export class AuthService {
         if (!user) throw new BadRequestError(request, `User with email ${email} does not exist!`);
 
         const token: IAuthToken = await this.authTokenRepository.createToken(user);
-        //use a job to send a message
-        // await resetPasswordInitiationQueue.add("send-passwordReset-email", {user, token})
+        
         await resetPasswordEmailQueue.add('initiatePasswordReset', { user, token });
         return 'Password reset email sent successfully!';
     }
