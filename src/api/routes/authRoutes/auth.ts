@@ -260,8 +260,6 @@ authRouter.post('/account/create', authController.createAccount);
 
 authRouter.post('/login', authController.login);
 
-
-
 /**
  * @swagger
  * /auth/password/reset/initiate:
@@ -420,6 +418,6 @@ authRouter.post('/password/reset/verify', authController.verifyPasswordResetToke
  *         description: Validation error or passwords do not match
  */
 
-authRouter.post('/password/reset', authController.resetPassword)
+authRouter.post('/password/reset', authController.resetPassword);
 
 export default authRouter;

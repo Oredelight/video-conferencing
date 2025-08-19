@@ -24,7 +24,7 @@ const oauthController = Container.get(OauthController);
 googleOauthRouter.get(
     '/google',
     oauthController.login,
-    passport.authenticate('google', { failureRedirect: '/auth/login' }),
+    passport.authenticate('google', { failureRedirect: '/login' }),
 );
 
 /**
@@ -73,8 +73,8 @@ googleOauthRouter.get(
  */
 googleOauthRouter.get(
     '/google/redirect',
-    passport.authenticate('google', { failureRedirect: 'auth/login' }),
-    oauthController.redirect,
+    passport.authenticate('google', {session: false, failureRedirect: '/login' }),
+    oauthController.redirectSuccess,
 );
 
 export default googleOauthRouter;

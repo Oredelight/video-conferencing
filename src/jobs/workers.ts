@@ -1,105 +1,75 @@
-import { Worker, Job } from 'bullmq';
-import { redisInstance } from 'config/redisConnection';
-import { IUser } from 'models/User';
-import { IAuthToken } from 'models/AuthToken';
-import { LoggerService } from 'config/winston.logger';
-import EmailService from 'services/emailService';
+import { Worker } from 'bullmq';
+import { redisInstance } from '../config/redisConnection';
+import { LoggerService } from '../config/winston.logger';
+import EmailService from '../services/emailService';
 
-const logger: LoggerService = new LoggerService();
+const logger = new LoggerService();
 const emailService = new EmailService(logger);
 
-
-// Utility to register common events
-const registerWorkerEvents = (worker: Worker, name: string) => {
-    worker.on('completed', (job: Job) => {
-        logger.info(`[${name}] ✅ Job ${job.id} completed`);
-    });
-
-    worker.on('failed', (job: Job | undefined, err: Error) => {
-        logger.error(`[${name}] ❌ Job ${job?.id} failed: ${err}`);
-    });
-
-    worker.on('active', (job: Job) => {
-        logger.info(`[${name}] 🚀 Job ${job.id} is now active`);
-    });
-
-    worker.on('error', (err: Error) => {
-        logger.error(`[${name}] 🛑 Worker error: ${err}`);
-    });
+// BullMQ worker options
+const workerOptions = {
+  connection: redisInstance,
+  concurrency: 3,
+  removeOnComplete: { count: 100 },
+  removeOnFail: { count: 100 }
 };
 
-
-// Worker for user sign-up verification emails
+// Worker for user sign-up emails
 const userSignedUpWorker = new Worker(
-    'userSignedUp',
-    async (job: Job) => {
-        try {
-            const user: IUser = job.data?.newUser;
-            const token: IAuthToken = job.data?.token;
-            await emailService.sendVerificationEmail(user.email, token.token);
-        } catch (error) {
-            logger.error(`[userSignedUp] Error sending verification email: ${error}`);
-            throw error;
-        }
-    },
-    { connection: redisInstance }
-);
-
-// Worker for password reset initiation emails
-// const passwordResetInitiatedWorker = new Worker(
-//     'resetPassword',
-//     async (job: Job) => {
-//             // const emailService = Container.get<EmailService>('emailService');        
-//         try {
-//             const user: IUser = job.data?.user;
-//             const token: IAuthToken = job.data?.token;
-//             await emailService.sendPasswordResetInitiationEmail(user.email, token.token);
-//         } catch (error) {
-//             logger.error(`[passwordReset] Error sending password reset email: ${error}`);
-//             throw error;
-//         }
-//     },
-//     { connection: redisInstance }
-// );
-
-const resetPasswordWorker : Worker = new Worker(
-    'forgotPassword', async(job : Job) => {
-        try {
-            const user : IUser = job.data.user;
-            const token : IAuthToken = job.data.token;
-
-            logger.info(user.email);
-            logger.info(token.token);
-
-            await emailService.sendPasswordResetInitiationEmail(user.email, token.token);
-
-        } catch (error) {
-            logger.error(`Error sending password Reset email: ${error}`);
-            throw error;
-        }
-    }, 
-    {
-        connection: redisInstance
+  'userSignedUp',
+  async job => {
+    try {
+      const { newUser, token } = job.data;
+      if (!newUser?.email || !token?.token) {
+        throw new Error('Missing email or token');
+      }
+      logger.info(`Sending verification email to ${newUser.email}`);
+      await emailService.sendVerificationEmail(newUser.email, token.token);
+      logger.info(`Verification email sent to ${newUser.email}`);
+    } catch (error) {
+      logger.error(`Failed to send verification email: ${error}`);
+      throw error;
     }
+  },
+  workerOptions
 );
 
-// Register event handlers
-registerWorkerEvents(userSignedUpWorker, 'userSignedUp');
-// registerWorkerEvents(passwordResetInitiatedWorker, 'resetPassword');
-registerWorkerEvents(resetPasswordWorker, "forgotPassword");
+// Worker for password reset emails
+const resetPasswordWorker = new Worker(
+  'forgotPassword',
+  async job => {
+    try {
+      const { user, token } = job.data;
+      if (!user?.email || !token?.token) {
+        throw new Error('Missing email or token');
+      }
+      logger.info(`Sending password reset email to ${user.email}`);
+      await emailService.sendPasswordResetInitiationEmail(user.email, token.token);
+      logger.info(`Password reset email sent to ${user.email}`);
+    } catch (error) {
+      logger.error(`Failed to send password reset email: ${error}`);
+      throw error;
+    }
+  },
+  workerOptions
+);
 
-export {
-    userSignedUpWorker,
-    // passwordResetInitiatedWorker
+
+userSignedUpWorker.on('failed', (job, err) => {
+  logger.error(`userSignedUp job failed: ${err.message}`);
+});
+
+resetPasswordWorker.on('failed', (job, err) => {
+  logger.error(`forgotPassword job failed: ${err.message}`);
+});
+
+const shutdown = async () => {
+  await userSignedUpWorker.close();
+  await resetPasswordWorker.close();
+  process.exit(0);
 };
 
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);
 
-
-
-
-
-
-
-
-
-
+export { userSignedUpWorker, resetPasswordWorker };

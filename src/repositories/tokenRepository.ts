@@ -1,34 +1,31 @@
-import { Service, Inject } from "typedi";
+import { Service, Inject } from 'typedi';
 import { LoggerService } from 'config/winston.logger';
-import { AuthToken, IAuthToken } from "models/AuthToken";
+import { AuthToken, IAuthToken } from 'models/AuthToken';
 import { Types } from 'mongoose';
-import { IUser } from "models/User";
-import { generateVerificationCode } from "utils/codeGenerator";
+import { IUser } from 'models/User';
+import { generateVerificationCode } from 'utils/codeGenerator';
 
 @Service('authTokenRepository')
 export class AuthTokenRepository {
-    constructor(
-        @Inject('logger') private logger: LoggerService,
-    ) {}
+    constructor(@Inject('logger') private logger: LoggerService) {}
 
-    async findTokenByUserId(userId : Types.ObjectId) : Promise<IAuthToken | null> {
+    async findTokenByUserId(userId: Types.ObjectId): Promise<IAuthToken | null> {
         try {
-            const token : IAuthToken | null = await AuthToken.findOne({ userId });
+            const token: IAuthToken | null = await AuthToken.findOne({ userId });
             return token;
         } catch (error) {
-            this.logger.error(`Error finding token by user ID: ${error}`)
+            this.logger.error(`Error finding token by user ID: ${error}`);
             throw error;
         }
     }
 
     async findByToken(token: string): Promise<IAuthToken | null> {
         try {
-            return AuthToken.findOne({ token, isValid: true });  
+            return AuthToken.findOne({ token, isValid: true });
         } catch (error) {
             this.logger.error(`Error finding token by user ID: ${error}`);
             throw error;
         }
-
     }
 
     async createToken(user: IUser): Promise<IAuthToken> {
@@ -46,7 +43,7 @@ export class AuthTokenRepository {
     }
 
     async invalidateToken(token: string): Promise<void> {
-        try{
+        try {
             await AuthToken.updateOne({ token }, { isValid: false });
         } catch (error) {
             this.logger.error(`Something went wrong whilst invalidating token: ${error}`);
@@ -54,17 +51,15 @@ export class AuthTokenRepository {
         }
     }
 
-    async validateToken(token : IAuthToken, user : IUser): Promise<boolean> {
+    async validateToken(token: IAuthToken, user: IUser): Promise<boolean> {
         try {
-            if (user.id != token.userId ) return false;
-            if(!token.isValid || token.expiresAt < new Date()) return false;
+            if (user.id != token.userId) return false;
+            if (!token.isValid || token.expiresAt < new Date()) return false;
 
             return true;
-
         } catch (error) {
             this.logger.error(`Something went wrong whilst validating token: ${error}`);
             throw error;
         }
     }
-
 }

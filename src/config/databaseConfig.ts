@@ -4,7 +4,12 @@ import { LoggerService } from './winston.logger';
 
 export default async (logger: LoggerService): Promise<mongoose.Mongoose> => {
     try {
-        return await mongoose.connect(`${dbUrl}/${dbName}?authSource=admin`);
+       return await mongoose.connect(`${dbUrl}/${dbName}`, {
+          authSource: 'admin',
+          writeConcern: {
+            w: 1
+          }
+    });
     } catch (error) {
         logger.error(`Database failed to connect: ${error}`);
         throw error;
