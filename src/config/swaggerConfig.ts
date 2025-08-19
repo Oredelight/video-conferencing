@@ -1,21 +1,22 @@
-import swaggerJSDoc from 'swagger-jsdoc';
+import swaggerJSDoc, { Options } from 'swagger-jsdoc';
 import { PORT } from './env';
 
-const options: swaggerJSDoc.Options = {
-    definition: {
-        openapi: '3.0.0',
-        info: {
-            title: 'OAU Video Conferencing API',
-            version: '1.0.0',
-            description: 'API docs for the OAU video conferencing backend.',
-        },
-        servers: [
-            {
-                url: `http://localhost:${PORT}/api/v1`,
-            },
-        ],
+const options: Options = {
+  definition: {
+    openapi: '3.0.0',
+    info: {
+      title: 'OAU Video Conferencing API',
+      version: '1.0.0',
+      description: 'API documentation for the OAU video conferencing backend.',
     },
-    apis: ['src/api/routes/**/*.ts'], // Path to your route files
+    servers: [
+      {
+        url: `http://localhost:${PORT}/api/v1`,
+        description: 'Local development server',
+      },
+    ],
+  },
+  apis: ['src/docs/*.yaml'], 
 };
 
 export const swaggerSpec = swaggerJSDoc(options);
