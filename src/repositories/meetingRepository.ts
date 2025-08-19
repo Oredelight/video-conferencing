@@ -3,7 +3,7 @@ import { IRoom, Room } from "@/models/Room";
 import { Inject, Service } from "typedi";
 
 @Service('meetingRepository')
-export class meetingRepository {
+export class MeetingRepository {
     constructor(
         @Inject('logger') private logger: LoggerService
     ) {}

@@ -2,13 +2,13 @@ import { Service, Inject } from 'typedi';
 import { Room, IRoom, RoomStatus } from '../models/Room';
 import { LoggerService } from '../config/winston.logger'; 
 import { CreateRoomDTO, UpdateRoomDTO, AddParticipantDTO, RemoveParticipantDTO } from '../dtos/room.dto';
-import { meetingRepository } from '@/repositories/meetingRepository';
+import { MeetingRepository } from '@/repositories/meetingRepository';
 
 @Service('roomService')
 export default class RoomService {
   constructor(
     @Inject('logger') private logger: LoggerService,
-    @Inject('meetingRepository') private meetingRepository: meetingRepository
+    @Inject('meetingRepository') private meetingRepository: MeetingRepository
   ) {}
 
   async createRoom(roomData: CreateRoomDTO, hostId: string): Promise<IRoom> {
