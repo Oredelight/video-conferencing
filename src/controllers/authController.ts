@@ -17,7 +17,7 @@ export class AuthController {
         const customResponse : CustomResponse = new CustomResponse(res);
         try {
             this.logger.info(
-                `request path: ${req.path} hit with body: ${JSON.stringify(req.body)}`,
+                `request path: ${req.path} hit!`,
             );
             const validatedData: LoginUserDTO = LoginUserSchema.parse(req.body);
             const data = await this.authService.login(req, validatedData);
@@ -31,7 +31,7 @@ export class AuthController {
         const customResponse : CustomResponse = new CustomResponse(res);
         try {
             this.logger.info(
-                `request path: ${req.path} hit with body: ${JSON.stringify(req.body)}`,
+                `request path: ${req.path} hit!`,
             );
             const validatedData: CreateEmailDTO = CreateEmailSchema.parse(req.body);
             const message : string = await this.authService.createUserEmail(req, validatedData);
@@ -45,7 +45,7 @@ export class AuthController {
         const customResponse : CustomResponse = new CustomResponse(res);
         try {
             this.logger.info(
-                `request path: ${req.path} hit with body: ${JSON.stringify(req.body)}`,
+                `request path: ${req.path} hit!`,
             );
             const validatedData: VerifyEmailDTO = VerifyEmailSchema.parse(req.body);
             const data : string = await this.authService.verifyEmail(req, validatedData);
@@ -59,7 +59,7 @@ export class AuthController {
         const customResponse : CustomResponse = new CustomResponse(res);
         try {
             this.logger.info(
-                `request path: ${req.path} hit with body: ${JSON.stringify(req.body)}`,
+                `request path: ${req.path} hit!`,
             );
             const validatedData: CreateUserDTO = CreateUserSchema.parse(req.body);
             const data : UserData = await this.authService.createUserAccount(req, validatedData);
@@ -73,7 +73,7 @@ export class AuthController {
         const customResponse : CustomResponse = new CustomResponse(res);
         try {
             this.logger.info(
-                `request path: ${req.path} hit with body: ${JSON.stringify(req.body)}`,
+                `request path: ${req.path} hit!`,
             );
             const userEmail : string = req.body?.email;
 
@@ -92,7 +92,7 @@ export class AuthController {
         const customResponse : CustomResponse = new CustomResponse(res);
         try {
             this.logger.info(
-                `request path: ${req.path} hit with body: ${JSON.stringify(req.body)}`,
+                `request path: ${req.path} hit!`,
             );
             const validatedData: VerifyEmailDTO = VerifyEmailSchema.parse(req.body);
             const message : string = await this.authService.verifyPasswordResetToken(req, validatedData);
@@ -107,7 +107,7 @@ export class AuthController {
         const customResponse : CustomResponse = new CustomResponse(res);
         try {
             this.logger.info(
-                `request path: ${req.path} hit with body: ${JSON.stringify(req.body)}`,
+                `request path: ${req.path} hit!`,
             );
             const validatedData: ResetPasswordDto = ResetPasswordSchema.parse(req.body);
             const message : string = await this.authService.resetPassword(req, validatedData);
