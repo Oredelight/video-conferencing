@@ -22,6 +22,10 @@ app.use(cors({
 
 app.use(passport.initialize());
 
+app.get('/', (_req, res) => {
+  res.status(200).send('All good!');
+});
+
 app.use('/api/v1', applicationRouter);
 
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));

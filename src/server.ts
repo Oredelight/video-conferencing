@@ -7,14 +7,12 @@ import mongoose from 'mongoose';
 import { PORT } from './config/env'; 
 import { Container } from 'typedi';
 import { transporter } from 'config/emailConfig';
-import EmailService from 'services/emailService';
 
 
 
 
 let connection: mongoose.Mongoose;
 const logger = Container.get<LoggerService>('logger');
-const emailService = new EmailService(logger);
 
 async function startServer(): Promise<void> {
     try {
@@ -55,4 +53,16 @@ process.on('SIGTERM', async () => {
     await mongoose.connection.close();
     logger.info('MongoDB connection closed. Exiting process.');
     process.exit(0);
+});
+
+function hasErrorCode(e: unknown): e is NodeJS.ErrnoException {
+  return typeof e === 'object' && e !== null && 'code' in e;
+}
+
+process.on('uncaughtException', (err: unknown) => {
+  if (hasErrorCode(err) && err.code === 'ECONNRESET') {
+    logger.warn('ECONNRESET occurred, ignoring...');
+  } else {
+    logger.error(`Unhandled exception: err`);
+  }
 });
