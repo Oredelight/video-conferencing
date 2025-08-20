@@ -34,7 +34,6 @@ export class UserRepository {
     async createUserBasic(createEmailDto: CreateEmailDTO): Promise<IUser> {
         try {
             const user: IUser = await User.create({ email: createEmailDto.email });
-            user.save();
             return user;
         } catch (error) {
             this.logger.error(`Error creating user: ${error}`);
