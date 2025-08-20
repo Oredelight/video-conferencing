@@ -13,7 +13,7 @@ const transporter: Transporter = nodemailer.createTransport({
 
 const handleBarsOptions = {
     viewEngine: {
-        partialsDir: path.resolve(__dirname, '..templates'),
+        partialsDir: path.resolve(__dirname, '../templates'),
         layoutsDir: path.resolve(__dirname, '../templates/layouts'),
         defaultLayout: 'main',
         extname: '.handlebars',
