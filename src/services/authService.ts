@@ -19,6 +19,7 @@ import { IAuthToken } from 'models/AuthToken';
 import { AuthTokenRepository } from 'repositories/tokenRepository';
 import { userSignedUpQueue, resetPasswordEmailQueue } from 'jobs/queue';
 import { NODE_ENV, REFRESH_TOKEN_EXPIRATION } from '@/config/env';
+import { LoggerService } from '@/config/winston.logger';
 
 @Service('authService')
 export class AuthService {
@@ -27,6 +28,7 @@ export class AuthService {
         @Inject('authTokenRepository') private authTokenRepository: AuthTokenRepository,
         @Inject('jwtService') private jwtService: JwtService,
         @Inject('bcrypt') private bycrypt: BCrypt,
+        @Inject('logger') private logger: LoggerService
     ) {}
 
     async createUserEmail(request: Request, createEmailDto: CreateEmailDTO): Promise<string> {
@@ -38,11 +40,14 @@ export class AuthService {
                 `User with email ${createEmailDto.email} already exists.`,
             );
         }
+        this.logger.info("Moving to repository layer!")
         const newUser: IUser = await this.userRepository.createUserBasic(createEmailDto);
         const token: IAuthToken = await this.authTokenRepository.createToken(newUser);
 
+        this.logger.info('Adding request to userSignedUp Queue')
         await userSignedUpQueue.add('send-verification-email', { newUser, token });
 
+        this.logger.info("All done, responding...");
         return `Please check your email ${createEmailDto.email} for the verification code`;
     }
 
