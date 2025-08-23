@@ -26,6 +26,14 @@ yarn install
 
 ```
 
+Application is dependent on REDIS, MongoDB, ensure you have those or spin their containers up with docker-compose by running:
+
+```bash
+
+docker-compose up -d
+
+```
+The above runs docker compose in detach mode
 ### 3. Environment Variables
 
 - Create a .env file using the provided .env.sample as reference
@@ -38,11 +46,27 @@ yarn install
 
 ### 4. Running the App
 
-Start in Development Mode (with watch)
+Start Backend server in Development Mode (with watch)
 
 ```bash
 
 yarn start:server
+
+```
+
+Start Workers
+
+```bash
+
+yarn start:workers
+
+```
+
+Start both Development Server and Workers
+
+```bash
+
+yarn start:dev
 
 ```
 
@@ -104,37 +128,74 @@ Ensure Docker and Docker Compose are installed and running on your system.
 
 ```bash
 
+.
 ├── api
-│   ├── authRoutes
-│   │   ├── strategies
-│   │   │   └── passport.ts
-│   │   ├── auth.ts
-│   │   └── oauth.ts
-│   └── index.ts
+│   ├── index.ts
+│   └── routes
+│       ├── authRoutes
+│       │   ├── auth.ts
+│       │   └── oauth.ts
+│       ├── roomRoutes
+│       │   └── room.ts
+│       └── userRoutes
 ├── app.ts
 ├── config
+│   ├── databaseConfig.ts
 │   ├── dependencyInjection.ts
-│   ├── databaseConfig.ts
-│   ├── env.ts
-│   ├── redisSessionStore.ts
+│   ├── emailConfig.ts
+│   ├── env.ts
+│   ├── redisConnection.ts
+│   ├── redisSessionStore.ts
+│   ├── swaggerConfig.ts
 │   └── winston.logger.ts
+├── controllers
+│   ├── authController.ts
+│   ├── oauthController.ts
+│   └── roomController.ts
+├── docs
+│   ├── auth.yaml
+│   ├── meeting.yaml
+│   └── oauth.yaml
 ├── dtos
+│   ├── auth.dto.ts
+│   └── room.dto.ts
+├── jobs
+│   ├── queue.ts
+│   └── workers.ts
 ├── middlewares
-│   └── erroHandlerMiddleware.ts
+│   ├── authMiddleware.ts
+│   ├── errorHandlerMiddleware.ts
+│   └── tempAuth.ts
 ├── models
+│   ├── AuthToken.ts
+│   ├── Room.ts
 │   └── User.ts
 ├── repositories
+│   ├── meetingRepository.ts
+│   ├── tokenRepository.ts
+│   └── userRepository.ts
 ├── server.ts
 ├── services
-│   └── userService.ts
+│   ├── authService.ts
+│   ├── emailService.ts
+│   ├── googleAuthService.ts
+│   ├── jwtService.ts
+│   └── roomService.ts
+├── templates
+│   ├── layouts
+│   │   └── main.handlebars
+│   ├── password-reset.handlebars
+│   └── verify-email.handlebars
 ├── types
 │   └── express
 │       └── index.d.ts
 └── utils
-    ├── app
-    └── shared
-        ├── customErrorClasses.ts
-        └── CustomResponse.ts
+    ├── bcrypt.ts
+    ├── codeGenerator.ts
+    ├── shared
+    │   ├── customErrorClasses.ts
+    │   └── CustomResponse.ts
+    └── tokenExtractor.ts
 
 ```
 
@@ -159,6 +220,8 @@ Ensure Docker and Docker Compose are installed and running on your system.
 - Connect-redis
 
 - Redis
+
+- BullMQ
 
 📚 Helpful Links
 
