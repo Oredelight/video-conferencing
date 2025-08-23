@@ -7,7 +7,6 @@ import applicationRouter from './api/index';
 import { swaggerSpec } from './config/swaggerConfig';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
-import { NODE_ENV, FRONTEND_HOST_URI, FRONTEND_LOCALHOST_URI } from './config/env';
 
 const app = express();
 
@@ -16,7 +15,11 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 app.use(cors({
-    origin: NODE_ENV === 'production'? FRONTEND_HOST_URI : FRONTEND_LOCALHOST_URI,
+    origin: [
+      "http://localhost:5173/",
+      "http://localhost:5174/",
+      "https://oak-park-frontend.vercel.app/"
+    ],
     credentials: true
 }))
 

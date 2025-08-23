@@ -382,3 +382,42 @@ paths:
                     example: Password updated successfully!
         '400':
           description: Validation error or passwords do not match
+
+  /auth/token/refresh:
+    post:
+      summary: Refresh access token
+      description: Resets the access token for the user after verifying the refresh token.
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: user@example.com
+      responses:
+        '201':
+          description: Access token generated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Password updated successfully!
+                  data:
+                    token:
+                      type: string
+                      example: new.jwt.token.here
+        '403':
+          description: RefreshToken expired, return to login page
