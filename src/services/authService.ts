@@ -40,7 +40,7 @@ export class AuthService {
                 `User with email ${createEmailDto.email} already exists.`,
             );
         }
-        this.logger.info("Moving to repository layer!")
+        this.logger.info("Moving to repository layer!");
         const newUser: IUser = await this.userRepository.createUserBasic(createEmailDto);
         const token: IAuthToken = await this.authTokenRepository.createToken(newUser);
 
