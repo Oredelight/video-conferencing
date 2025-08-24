@@ -2,7 +2,7 @@ import dotenv from 'dotenv';
 import path from 'path';
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
-export const PORT = Number(process.env.BACKEND_SERVER_PORT)!;
+export const PORT = Number(process.env.PORT)!;
 export const DB_URL = process.env.DB_URL!;
 export const DB_NAME = process.env.DB_NAME!;
 export const JWT_SECRET = process.env.SECRET_KEY!;
@@ -22,5 +22,4 @@ export const SESSION_SECRET = process.env.SESSION_SECRET!;
 export const NODE_ENV = process.env.NODE_ENV!;
 export const CORS_ORIGIN = process.env.CORS_ORIGIN!;
 export const GOOGLE_REDIRECT_URI = process.env.GOOGLE_REDIRECT_URI!;
-export const FRONTEND_LOCALHOST_URI = process.env.FRONTEND_LOCALHOST_URI!;
 export const FRONTEND_HOST_URI = process.env.FRONTEND_HOST_URI!;
