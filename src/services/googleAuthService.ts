@@ -2,7 +2,7 @@ import { Strategy as GoogleStrategy, Profile, VerifyCallback } from 'passport-go
 import passport from 'passport';
 import { User, IUser, AccountType } from '../models/User';
 import Container from 'typedi';
-import { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, NODE_ENV, GOOGLE_REDIRECT_URI } from '../config/env'; 
+import { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI } from '../config/env'; 
 import { IAuthToken } from '@/models/AuthToken';
 import { AuthTokenRepository } from '@/repositories/tokenRepository';
 import { LoggerService } from '@/config/winston.logger';
@@ -12,7 +12,7 @@ passport.use(
         {
             clientID: GOOGLE_CLIENT_ID,
             clientSecret: GOOGLE_CLIENT_SECRET,
-            callbackURL: NODE_ENV === 'production'? GOOGLE_REDIRECT_URI : 'http://localhost:5000/api/v1/auth/google/redirect',
+            callbackURL: GOOGLE_REDIRECT_URI,
         },
         async (
             accessToken: string,

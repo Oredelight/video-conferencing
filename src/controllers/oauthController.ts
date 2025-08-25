@@ -10,6 +10,7 @@ import { IAuthToken } from '@/models/AuthToken';
 import { UserRepository } from '@/repositories/userRepository';
 import { AuthTokenRepository } from '@/repositories/tokenRepository';
 import { BasicAuthTokenDTO, BasicAuthTokenSchema } from '@/dtos/auth.dto';
+import { FRONTEND_BASE_URI } from '@/config/env';
 
 @Service()
 export class OauthController {
@@ -29,7 +30,7 @@ export class OauthController {
                 )
             }
             const authToken = (request.user as IAuthToken).token;
-            return response.redirect(`http://localhost:5174/auth/google/callback?code=${authToken}`);
+            return response.redirect(`${FRONTEND_BASE_URI}/auth/google/callback?code=${authToken}`);
         } catch (error) {
             next(error);
         }
