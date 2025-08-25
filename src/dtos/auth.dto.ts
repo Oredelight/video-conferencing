@@ -5,6 +5,11 @@ export const CreateEmailSchema = z.object({
 });
 export type CreateEmailDTO = z.infer<typeof CreateEmailSchema>;
 
+export const BasicAuthTokenSchema = z.object({
+    authToken: z.string()
+});
+export type BasicAuthTokenDTO = z.infer<typeof BasicAuthTokenSchema>;
+
 export const CreateUserSchema = z.object({
     email: z.string().email(),
     firstName: z.string().min(1),

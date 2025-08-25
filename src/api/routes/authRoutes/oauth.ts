@@ -1,7 +1,6 @@
 import express from 'express';
 import passport from 'passport';
 import Container from 'typedi';
-import '../../../services/googleAuthService';
 import { OauthController } from '../../../controllers/oauthController';
 
 const googleOauthRouter = express.Router();
@@ -9,8 +8,7 @@ const oauthController = Container.get(OauthController);
 
 googleOauthRouter.get(
     '/google',
-    oauthController.login,
-    passport.authenticate('google', {session: false, failureRedirect: '/login' }),
+    passport.authenticate('google', { scope: ['profile', 'email'], session: false, prompt: "select_account" })
 );
 
 googleOauthRouter.get(

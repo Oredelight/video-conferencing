@@ -62,4 +62,21 @@ export class AuthTokenRepository {
             throw error;
         }
     }
+
+    async refreshToken(user: IUser): Promise<IAuthToken | null> {
+        try{
+            const authToken = await this.findTokenByUserId(user.id);
+            if(!authToken)
+                return null;
+
+            const newToken = await AuthToken.findOneAndReplace({userId: authToken.userId}, {token: generateVerificationCode()});
+            if(! newToken)
+                throw new Error('Error occurred in replacing token');
+
+            return newToken;
+        }catch (error){
+            this.logger.error(`Something went wrong whilst refreshing token: ${error}`)
+            throw error
+        }
+    }
 }

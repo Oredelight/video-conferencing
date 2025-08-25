@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { Request, Response, NextFunction } from 'express';
-import { Service, Container, Inject } from 'typedi';
+import { Service, Inject } from 'typedi';
 import { Logger } from 'winston';
 import { JwtService } from 'services/jwtService';
 import { UserNotFoundError } from 'utils/shared/customErrorClasses';
@@ -8,22 +8,17 @@ import { NODE_ENV, REFRESH_TOKEN_EXPIRATION } from '@/config/env';
 import CustomResponse from '@/utils/shared/CustomResponse';
 import { IAuthToken } from '@/models/AuthToken';
 import { UserRepository } from '@/repositories/userRepository';
+import { AuthTokenRepository } from '@/repositories/tokenRepository';
+import { BasicAuthTokenDTO, BasicAuthTokenSchema } from '@/dtos/auth.dto';
 
 @Service()
 export class OauthController {
     constructor(
         @Inject('logger') private logger: Logger,
-        @Inject('jwtService') private jwtService: JwtService
+        @Inject('jwtService') private jwtService: JwtService,
+        @Inject('userRepository') private userRepository: UserRepository,
+        @Inject('authTokenRepository') private tokenRepository: AuthTokenRepository
     ) {}
-
-    public login = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
-        try {
-            this.logger.info('Google oauth endpoint hit');
-            next();
-        } catch (error) {
-            next(error);
-        }
-    };
 
     public redirectSuccess = async (request: Request, response: Response, next: NextFunction): Promise<any> => {
         try {
@@ -34,9 +29,7 @@ export class OauthController {
                 )
             }
             const authToken = (request.user as IAuthToken).token;
-            this.logger.info('Successfully logged in user');
             return response.redirect(`http://localhost:5174/auth/google/callback?code=${authToken}`);
-
         } catch (error) {
             next(error);
         }
@@ -44,16 +37,22 @@ export class OauthController {
 
     public fetchUserData = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
         const customResponse = new CustomResponse(res);
-        const userRepository = Container.get(UserRepository);
         try{
-            const authToken = req.body;
-            if(!authToken){
+            const validatedData: BasicAuthTokenDTO = BasicAuthTokenSchema.parse(req.body);
+            if(!validatedData){
                 throw new UserNotFoundError(
                     req,
                     'Auth token not found'
                 )
             }
-            const userData = await userRepository.findById((authToken as IAuthToken).userId);
+            const userAuthToken = await this.tokenRepository.findByToken(validatedData.authToken);
+            if( !userAuthToken){
+                throw new UserNotFoundError(
+                    req,
+                    'User not found from auth token'
+                )
+            }
+            const userData = await this.userRepository.findById(userAuthToken.userId);
             if( !userData){
                 throw new UserNotFoundError(
                     req,

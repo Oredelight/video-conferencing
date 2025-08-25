@@ -7,6 +7,7 @@ import applicationRouter from './api/index';
 import { swaggerSpec } from './config/swaggerConfig';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
+import '@services/googleAuthService';
 
 const app = express();
 

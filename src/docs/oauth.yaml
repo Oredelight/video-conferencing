@@ -16,39 +16,65 @@ paths:
       tags:
         - OAuth
       summary: Google OAuth callback endpoint
-      description: Handles the Google OAuth callback. On success, returns the authenticated user data.
+      description: Handles the Google OAuth callback. On success, returns url which contains the authToken to be sent to /auth/google/userdata
+      responses:
+        "302":
+          redirect link: http://your_local_host:port/auth/google/callback?code=token
+        "404":
+          description: User not found
+
+  /auth/google/userdata:
+    post:
+      tags:
+        - OAuth
+      summary: fetches user data
+      description: fetches user data, access token and sets jwt cookie
+      requestBody:
+        required: true
+        content:
+          application/json:
+          schema:
+            type: object
+            required:
+              - token
+            properties:
+              token:
+                type: string
+                example: yourToken
       responses:
         "200":
-          description: Successfully retrieved user data
+          description: User data fetched
           content:
             application/json:
               schema:
                 type: object
                 properties:
-                  status:
+                  success:
                     type: boolean
                     example: true
                   message:
                     type: string
-                    example: Successfully retrieved user data
+                    example: User data fetched successfully
                   data:
                     type: object
                     properties:
-                      id:
+                      token:
                         type: string
-                      email:
-                        type: string
-                        format: email
-                      firstName:
-                        type: string
-                      lastName:
-                        type: string
-                      profileImageString:
-                        type: string
-                      accountType:
-                        type: string
-                        enum: [GOOGLE, EMAIL]
-        "302":
-          description: Redirect (on failure)
-        "404":
+                        example: jwt.token.here
+                      userData:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 123
+                          firstName:
+                            type: string
+                            example: John
+                          lastName:
+                            type: string
+                            example: Doe
+                          email:
+                            type: string
+                            example: user@example.com
+        "400":
           description: User not found
