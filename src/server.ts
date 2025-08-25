@@ -63,6 +63,6 @@ process.on('uncaughtException', (err: unknown) => {
   if (hasErrorCode(err) && err.code === 'ECONNRESET') {
     logger.warn('ECONNRESET occurred, ignoring...');
   } else {
-    logger.error(`Unhandled exception: err`);
+    logger.error(`Unhandled exception: ${err}`);
   }
 });
