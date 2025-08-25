@@ -19,7 +19,7 @@ paths:
       description: Handles the Google OAuth callback. On success, returns url which contains the authToken to be sent to /auth/google/userdata
       responses:
         "302":
-          redirect link: http://your_local_host:port/auth/google/callback?code=token
+          description: http://your_local_host:port/auth/google/callback?code=token
         "404":
           description: User not found
 
@@ -36,7 +36,7 @@ paths:
           schema:
             type: object
             required:
-              - token
+              - authToken
             properties:
               token:
                 type: string
