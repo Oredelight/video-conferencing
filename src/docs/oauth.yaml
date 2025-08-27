@@ -25,56 +25,55 @@ paths:
 
   /auth/google/userdata:
     post:
-      tags:
-        - OAuth
       summary: fetches user data
+      tags: [OAuth]
       description: fetches user data, access token and sets jwt cookie
       requestBody:
         required: true
         content:
           application/json:
-          schema:
-            type: object
-            required:
-              - authToken
-            properties:
-              token:
-                type: string
-                example: yourToken
-      responses:
-        "200":
-          description: User data fetched
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                    example: true
-                  message:
-                    type: string
-                    example: User data fetched successfully
-                  data:
-                    type: object
-                    properties:
-                      token:
-                        type: string
-                        example: jwt.token.here
-                      userData:
-                        type: object
-                        properties:
-                          id:
-                            type: string
-                            example: 123
-                          firstName:
-                            type: string
-                            example: John
-                          lastName:
-                            type: string
-                            example: Doe
-                          email:
-                            type: string
-                            example: user@example.com
-        "400":
-          description: User not found
+            schema:
+              type: object
+              required:
+                - authToken
+              properties:
+                token:
+                  type: string
+                  example: yourToken
+        responses:
+          "200":
+            description: User data fetched
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    success:
+                      type: boolean
+                      example: true
+                    message:
+                      type: string
+                      example: User data fetched successfully
+                    data:
+                      type: object
+                      properties:
+                        token:
+                          type: string
+                          example: jwt.token.here
+                        userData:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              example: 123
+                            firstName:
+                              type: string
+                              example: John
+                            lastName:
+                              type: string
+                              example: Doe
+                            email:
+                              type: string
+                              example: user@example.com
+          "400":
+            description: User not found
