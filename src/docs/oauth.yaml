@@ -27,7 +27,6 @@ paths:
     post:
       summary: fetches user data
       tags: [OAuth]
-      description: fetches user data, access token and sets jwt cookie
       requestBody:
         required: true
         content:
@@ -39,6 +38,7 @@ paths:
               properties:
                 token:
                   type: string
+                  format: string
                   example: yourToken
         responses:
           "200":
