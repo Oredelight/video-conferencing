@@ -69,7 +69,7 @@ export class AuthTokenRepository {
             if(!authToken)
                 return null;
 
-            const newToken = await AuthToken.findOneAndReplace({userId: authToken.userId}, {token: generateVerificationCode()}, { new: true});
+            const newToken = await AuthToken.findOneAndUpdate({userId: authToken.userId}, {$set: {token: generateVerificationCode()}}, { new: true});
             if(! newToken)
                 throw new Error('Error occurred in replacing token');
 
