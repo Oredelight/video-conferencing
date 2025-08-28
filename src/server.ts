@@ -4,12 +4,11 @@ import app from './app';
 import { loadDependencies } from './config/dependencyInjection';
 import dbConnection from './config/databaseConfig';
 import mongoose from 'mongoose';
-import { PORT } from './config/env'; 
+import { PORT } from './config/env';
 import { Container } from 'typedi';
 import { transporter } from 'config/emailConfig';
-
-
-
+import { createServer } from 'http';
+import { createSocketServer } from '@config/socketConfig';
 
 let connection: mongoose.Mongoose;
 const logger = Container.get<LoggerService>('logger');
@@ -29,7 +28,11 @@ async function startServer(): Promise<void> {
             process.exit(1);
         }
 
-        app.listen(PORT, () => {
+        const httpServer = createServer(app);
+        createSocketServer(httpServer);
+        logger.info('Socket.IO server is ready for connections');
+
+        httpServer.listen(PORT, () => {
             logger.info(`Server is running on port ${PORT}`);
         });
     } catch (error) {
@@ -39,7 +42,6 @@ async function startServer(): Promise<void> {
 }
 
 startServer();
-
 
 process.on('SIGINT', async () => {
     logger.info('SIGINT received. Closing MongoDB connection.');
@@ -56,13 +58,13 @@ process.on('SIGTERM', async () => {
 });
 
 function hasErrorCode(e: unknown): e is NodeJS.ErrnoException {
-  return typeof e === 'object' && e !== null && 'code' in e;
+    return typeof e === 'object' && e !== null && 'code' in e;
 }
 
 process.on('uncaughtException', (err: unknown) => {
-  if (hasErrorCode(err) && err.code === 'ECONNRESET') {
-    logger.warn('ECONNRESET occurred, ignoring...');
-  } else {
-    logger.error(`Unhandled exception: ${err}`);
-  }
+    if (hasErrorCode(err) && err.code === 'ECONNRESET') {
+        logger.warn('ECONNRESET occurred, ignoring...');
+    } else {
+        logger.error(`Unhandled exception: ${err}`);
+    }
 });
