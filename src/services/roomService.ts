@@ -1,5 +1,5 @@
 import { Service, Inject } from 'typedi';
-import { Room, IRoom, RoomStatus } from '../models/Room';
+import { Room, IRoom } from '../models/Room';
 import { LoggerService } from '../config/winston.logger'; 
 import { CreateRoomDTO, UpdateRoomDTO, AddParticipantDTO, RemoveParticipantDTO } from '../dtos/room.dto';
 import { MeetingRepository } from '@/repositories/meetingRepository';
@@ -56,8 +56,8 @@ export default class RoomService {
       const room = await Room.findById(roomId);
       if (!room) return null;
       
-      const newStartTime = updateData.roomStartTime || room.roomStartTime;
-      const newDuration = updateData.duration || room.duration;
+      const newStartTime = updateData.roomStartTime || room.startTime;
+      const newDuration = updateData.duration || room.durationInSeconds;
       updateData.roomEndTime = new Date(newStartTime.getTime() + newDuration * 60000);
     }
     
@@ -112,11 +112,10 @@ export default class RoomService {
   }
 
   
-  async updateRoomStatus(roomId: string, status: RoomStatus): Promise<IRoom | null> {
-    this.logger.info(`Updating room ${roomId} status to ${status}`);
+  async updateRoomStatus(roomId: string): Promise<IRoom | null> {
+    // this.logger.info(`Updating room ${roomId} status to ${status}`);
     return Room.findByIdAndUpdate(
       roomId,
-      { $set: { status } },
       { new: true }
     );
   }
@@ -130,9 +129,9 @@ export default class RoomService {
         { hostId: userId },
         { participants: userId }
       ],
-      roomStartTime: { $gt: now },
-      status: { $in: [RoomStatus.SCHEDULED, RoomStatus.ONGOING] }
-    })
+    //   roomStartTime: { $gt: now },
+    //   status: { $in: [RoomStatus.SCHEDULED, RoomStatus.ONGOING] }
+   })
     .populate('participants hostId', 'name email avatar')
     .sort({ roomStartTime: 1 });
   }
