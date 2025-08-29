@@ -1,24 +1,24 @@
 import { Schema, model, Document } from 'mongoose';
 
-export enum RoomStatus {
-  SCHEDULED = 'scheduled',
-  ONGOING = 'ongoing',
-  ENDED = 'ended',
-  CANCELLED = 'cancelled'
-}
+// export enum RoomStatus {
+//   SCHEDULED = 'scheduled',
+//   ONGOING = 'ongoing',
+//   ENDED = 'ended',
+//   CANCELLED = 'cancelled'
+// }
 
 export interface IRoom extends Document {
   title: string;
   description: string;
   tag: string;
-  roomImage: string;
-  status: RoomStatus;
+  roomBanner: string;
+  // status: RoomStatus;
   participants: Schema.Types.ObjectId[];
   hostId: Schema.Types.ObjectId;
-  isPrivateRoom: boolean;
-  roomStartTime: Date;
-  duration: number;
-  roomEndTime: Date;
+  isPrivate: boolean;
+  startTime: Date;
+  durationInSeconds: number;
+  endTime: Date;
   createdAt: Date;
 }
 
@@ -41,15 +41,15 @@ const roomSchema = new Schema<IRoom>({
     trim: true,
     maxlength: 50
   },
-  roomImage: {
+  roomBanner: {
     type: String,
     default: ''
   },
-  status: {
-    type: String,
-    enum: Object.values(RoomStatus),
-    default: RoomStatus.SCHEDULED
-  },
+  // status: {
+  //   type: String,
+  //   enum: Object.values(RoomStatus),
+  //   default: RoomStatus.SCHEDULED
+  // },
   participants: [{
     type: Schema.Types.ObjectId,
     ref: 'User'
@@ -59,21 +59,21 @@ const roomSchema = new Schema<IRoom>({
     ref: 'User',
     required: true
   },
-  isPrivateRoom: {
-    type: Boolean,
-    default: false
-  },
-  roomStartTime: {
+  // isPrivateRoom: {
+  //   type: Boolean,
+  //   default: false
+  // },
+  startTime: {
     type: Date,
     required: true
   },
-  duration: {
+  durationInSeconds: {
     type: Number,
     required: true,
     min: 1,
     max: 480 // Max 8 hours
   },
-  roomEndTime: {
+  endTime: {
     type: Date,
     required: true
   },
@@ -85,8 +85,8 @@ const roomSchema = new Schema<IRoom>({
 
 // Pre-save hook to calculate roomEndTime if not provided
 roomSchema.pre('save', function(next) {
-  if (!this.roomEndTime) {
-    this.roomEndTime = new Date(this.roomStartTime.getTime() + this.duration * 60000);
+  if (!this.endTime) {
+    this.endTime = new Date(this.startTime.getTime() + this.durationInSeconds * 60000);
   }
   next();
 });

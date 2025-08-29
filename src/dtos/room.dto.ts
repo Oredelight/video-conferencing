@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { RoomStatus } from '../models/Room';
+// import { RoomStatus } from '../models/Room';
 
-export const RoomStatusEnum = z.nativeEnum(RoomStatus);
+// export const RoomStatusEnum = z.nativeEnum(RoomStatus);
 
 
 const baseRoomSchema = {
@@ -9,7 +9,7 @@ const baseRoomSchema = {
   description: z.string().min(1, 'Description is required').max(500, 'Description too long'),
   tag: z.string().min(1, 'Tag is required').max(50, 'Tag too long'),
   roomImage: z.string().url('Invalid image URL').optional().or(z.literal('')),
-  status: RoomStatusEnum.optional(),
+  // status: RoomStatusEnum.optional(),
   isPrivateRoom: z.boolean().default(false),
   roomStartTime: z.string().min(1, 'Start time is required').refine(
     (val) => !isNaN(Date.parse(val)),
@@ -45,7 +45,7 @@ export const UpdateRoomSchema = z.object({
   description: baseRoomSchema.description.optional(),
   tag: baseRoomSchema.tag.optional(),
   roomImage: baseRoomSchema.roomImage.optional(),
-  status: baseRoomSchema.status.optional(),
+  // status: baseRoomSchema.status.optional(),
   isPrivateRoom: baseRoomSchema.isPrivateRoom.optional(),
   roomStartTime: baseRoomSchema.roomStartTime.optional(),
   duration: baseRoomSchema.duration.optional(),
