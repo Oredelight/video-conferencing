@@ -40,16 +40,16 @@ components:
           type: boolean
           default: false
           description: Whether the room is private
-        roomStartTime:
+        startTime:
           type: string
           format: date-time
           description: Room start time
-        duration:
+        durationInSeconds:
           type: integer
-          minimum: 1
-          maximum: 480
-          description: Duration in minutes
-        roomEndTime:
+          minimum: 60
+          maximum: 28800
+          description: Duration in seconds
+        endTime:
           type: string
           format: date-time
           description: Room end time

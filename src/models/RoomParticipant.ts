@@ -49,4 +49,4 @@ const roomParticipantSchema = new Schema<IRoomParticipant>({
     },
 });
 
-export const RoomParticipant = model<IRoomParticipant>('Room', roomParticipantSchema);
+export const RoomParticipant = model<IRoomParticipant>('RoomParticipant', roomParticipantSchema);

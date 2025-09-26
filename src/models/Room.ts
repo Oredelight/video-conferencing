@@ -71,12 +71,12 @@ const roomSchema = new Schema<IRoom>({
     type: Number,
     required: true,
     min: 1,
-    max: 480 // Max 8 hours
+    max: 28800 // Max 8 hours
   },
-  endTime: {
-    type: Date,
-    required: true
-  },
+  // endTime: {
+  //   type: Date,
+  //   required: true
+  // },
   createdAt: {
     type: Date,
     default: Date.now

@@ -11,15 +11,15 @@ const baseRoomSchema = {
   roomImage: z.string().url('Invalid image URL').optional().or(z.literal('')),
   // status: RoomStatusEnum.optional(),
   isPrivateRoom: z.boolean().default(false),
-  roomStartTime: z.string().min(1, 'Start time is required').refine(
+  startTime: z.string().min(1, 'Start time is required').refine(
     (val) => !isNaN(Date.parse(val)),
     { message: "Invalid date format" }
   ).transform((val) => new Date(val)),
-  duration: z.number({
+  durationInSeconds: z.number({
     required_error: 'Duration is required',
     invalid_type_error: 'Duration must be a number'
-  }).min(1, 'Duration must be at least 1 minute').max(480, 'Duration cannot exceed 8 hours'),
-  roomEndTime: z.string().optional().refine(
+  }).min(60, 'Duration must be at least 1 minute').max(28800, 'Duration cannot exceed 8 hours'),
+  endTime: z.string().optional().refine(
     (val) => !val || !isNaN(Date.parse(val)),
     { message: "Invalid date format" }
   ).transform((val) => val ? new Date(val) : undefined)
@@ -30,13 +30,13 @@ export const CreateRoomSchema = z.object({
   ...baseRoomSchema
 }).refine(data => {
   // Validate that roomEndTime is after roomStartTime if provided
-  if (data.roomEndTime) {
-    return data.roomEndTime > data.roomStartTime;
+  if (data.endTime) {
+    return data.endTime > data.startTime;
   }
   return true;
 }, {
   message: 'End time must be after start time',
-  path: ['roomEndTime']
+  path: ['endTime']
 });
 
 
@@ -47,18 +47,18 @@ export const UpdateRoomSchema = z.object({
   roomImage: baseRoomSchema.roomImage.optional(),
   // status: baseRoomSchema.status.optional(),
   isPrivateRoom: baseRoomSchema.isPrivateRoom.optional(),
-  roomStartTime: baseRoomSchema.roomStartTime.optional(),
-  duration: baseRoomSchema.duration.optional(),
-  roomEndTime: baseRoomSchema.roomEndTime.optional()
+  startTime: baseRoomSchema.startTime.optional(),
+  duration: baseRoomSchema.durationInSeconds.optional(),
+  endTime: baseRoomSchema.endTime.optional()
 }).refine(data => {
   // If both times are provided, validate order
-  if (data.roomStartTime && data.roomEndTime) {
-    return data.roomEndTime > data.roomStartTime;
+  if (data.startTime && data.endTime) {
+    return data.endTime > data.startTime;
   }
   return true;
 }, {
   message: 'End time must be after start time',
-  path: ['roomEndTime']
+  path: ['endTime']
 });
 
 

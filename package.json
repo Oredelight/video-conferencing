@@ -64,6 +64,7 @@
     "ioredis": "^5.7.0",
     "js-yaml": "^4.1.0",
     "jsonwebtoken": "^9.0.2",
+    "mediasoup": "^3.19.2",
     "mongoose": "^8.15.1",
     "nodemailer": "^7.0.5",
     "nodemailer-express-handlebars": "^7.0.0",
