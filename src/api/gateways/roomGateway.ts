@@ -55,7 +55,7 @@ export default class RoomGateway {
             });
 
             socket.on('produce', (data) => {
-                this.mediaHandler.handleProduce(this.io, socket, data);
+                this.mediaHandler.handleProduce(this.io!, socket, data);
             });
 
             socket.on('consume', (data) => {
