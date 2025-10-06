@@ -31,8 +31,8 @@ async function startServer(): Promise<void> {
         const httpServer = createServer(app);
         createSocketServer(httpServer);
         logger.info('Socket.IO server is ready for connections');
-
-        httpServer.listen(PORT, () => {
+        const HOST = '0.0.0.0';
+        httpServer.listen(PORT, HOST,() => {
             logger.info(`Server is running on port ${PORT}`);
         });
     } catch (error) {
