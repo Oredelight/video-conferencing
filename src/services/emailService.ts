@@ -1,6 +1,7 @@
 import { Inject, Service } from 'typedi';
 import { transporter } from 'config/emailConfig';
 import { LoggerService } from 'config/winston.logger';
+import { GMAIL_USERNAME } from '@/config/env';
 
 // @Service('emailService')
 export default class EmailService {
@@ -9,7 +10,7 @@ export default class EmailService {
     async sendVerificationEmail(recipientEmail: string, verificationCode: string) {
         try {
             return await transporter.sendMail({
-                from: `video conferencing oau`,
+                from: GMAIL_USERNAME, // `video conferencing oau` using the former for temporary fix
                 to: recipientEmail,
                 subject: 'Email Verification requested!',
                 template: 'verify-email',
@@ -29,7 +30,7 @@ export default class EmailService {
     async sendPasswordResetInitiationEmail(recipientEmail: string, verificationCode: string) {
         try {
             return await transporter.sendMail({
-                from: `video conferencing oau`,
+                from: GMAIL_USERNAME, // `video conferencing oau`
                 to: recipientEmail,
                 subject: 'Reset Password!',
                 template: 'password-reset',
