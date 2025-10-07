@@ -1,13 +1,15 @@
 import nodemailer, { Transporter } from 'nodemailer';
 import hbs from 'nodemailer-express-handlebars';
 import path from 'path';
-import { GMAIL_PASSWORD, GMAIL_USERNAME } from './env';
+import { SENDGRID_API_KEY } from './env';
 
 const transporter: Transporter = nodemailer.createTransport({
-    service: 'gmail',
+    host: 'smtp.sendgrid.net',
+    port: 2525,
+    secure: false,
     auth: {
-        user: GMAIL_USERNAME,
-        pass: GMAIL_PASSWORD,
+        user: "apikey",
+        pass: SENDGRID_API_KEY,
     },
 });
 
