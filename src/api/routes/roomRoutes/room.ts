@@ -1,13 +1,14 @@
 import { Router } from 'express';
 import { RoomController } from '../../../controllers/roomController';
 import { Container } from 'typedi';
-import { tempAuthBypass } from '../../../middlewares/tempAuth';
+// import { tempAuthBypass } from '../../../middlewares/tempAuth';
+import { authMiddleware } from '../../../middlewares/authMiddleware';
 
 const roomRouter: Router = Router();
 const roomController = Container.get(RoomController);
 
 
-roomRouter.use(tempAuthBypass);
+roomRouter.use(authMiddleware);
 
 roomRouter.post('/create', roomController.createRoom);
 roomRouter.get('/', roomController.getAllRooms);
