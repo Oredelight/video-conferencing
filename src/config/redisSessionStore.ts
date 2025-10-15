@@ -1,34 +1,13 @@
-// src/config/redisSessionStore.ts
-import { createClient } from 'redis';
+// config/redisSessionStore.ts
 import { RedisStore } from 'connect-redis';
 import { Container } from 'typedi';
 import { LoggerService } from './winston.logger';
-import { REDIS_URL, REDIS_PASSWORD } from './env';
+import { redisInstance } from './redisConnection'; 
 
 const logger: LoggerService = Container.get<LoggerService>('logger');
 
-
-const redisClient = createClient({
-  url: REDIS_URL,
-  password: REDIS_PASSWORD
-});
-
-
-redisClient.on('error', (err) => {
-  logger.error(`Redis error: ${err.message}`);
-});
-
-redisClient.on('connect', () => {
-  logger.info('Connected to Redis successfully');
-});
-
-
-redisClient.connect().catch((err) => {
-  logger.error(`Redis connection error: ${err.message}`);
-});
-
 const redisStore = new RedisStore({
-  client: redisClient,
+  client: redisInstance as any, 
   prefix: 'oakpark:',
 });
 

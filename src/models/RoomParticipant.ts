@@ -34,6 +34,7 @@ const roomParticipantSchema = new Schema<IRoomParticipant>({
     joinTime: {
         type: Date,
         required: true,
+        default: Date.now
     },
     durationInSecs: {
         type: Number,
@@ -41,12 +42,19 @@ const roomParticipantSchema = new Schema<IRoomParticipant>({
     },
     isActive: {
         type: Boolean,
-        default: false,
+        default: true,
     },
     createdAt: {
         type: Date,
-        default: Date.now,
+        default: Date.now
     },
+});
+
+
+
+roomParticipantSchema.index({ roomId: 1, userId: 1, isActive: 1 }, { 
+    unique: true, 
+    partialFilterExpression: { isActive: true } 
 });
 
 export const RoomParticipant = model<IRoomParticipant>('RoomParticipant', roomParticipantSchema);

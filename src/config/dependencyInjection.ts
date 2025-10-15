@@ -27,7 +27,7 @@ export async function loadDependencies(): Promise<void> {
         Container.set('redis', redisInstance);
         Container.set('emailService', new EmailService(logger));
 
-        Container.set('roomService', new RoomService(logger, meetingRepository));
+        Container.set('roomService', new RoomService(logger, meetingRepository, Container.get('roomParticipantService')));
         Container.set('roomParticipantService', new RoomParticipantService(logger));
 
         const mediasoupSessionManager = new MediasoupSessionManager(Container.get('redis'), logger);

@@ -76,7 +76,7 @@ export class RoomLifecycleHandler {
         } catch (error) {
             this.logger.error(`Error joining room: ${(error as Error).message}`);
 
-            // Send user-friendly error messages to frontend
+           
             const errorMessage = (error as Error).message;
             let userMessage = 'Unable to join room. Please try again.';
 
