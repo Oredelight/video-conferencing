@@ -5,37 +5,80 @@ import {
     AddParticipantDTO,
     CreateRoomDTO,
     RemoveParticipantDTO,
-    UpdateRoomDTO,
+    JoinRoomByCodeDTO
 } from '../dtos/room.dto';
 import { MeetingRepository } from '@/repositories/meetingRepository';
+import { RoomParticipantService } from './roomParticipantService';
+import { ParticipantRole } from '@models/RoomParticipant';
 
 @Service('roomService')
 export default class RoomService {
     constructor(
         @Inject('logger') private logger: LoggerService,
         @Inject('meetingRepository') private meetingRepository: MeetingRepository,
+        @Inject('roomParticipantService') private participantService: RoomParticipantService
     ) {}
 
     async createRoom(roomData: CreateRoomDTO, hostId: string): Promise<IRoom> {
         this.logger.info(`Creating new room for host: ${hostId}`);
 
-        // Added this to Calculate roomEndTime if not provided
-        const roomEndTime: Date =
-            roomData.endTime ||
-            new Date(roomData.startTime.getTime() + roomData.durationInSeconds * 1000);
-
-        //TODO:change type from any
-        const newRoomData: any = {
+        const newRoomData = {
             ...roomData,
             hostId,
-            roomEndTime,
             participants: [hostId],
         };
 
-        const newRoom: IRoom = await this.meetingRepository.createRoom(newRoomData);
+        const newRoom = await this.meetingRepository.createRoom(newRoomData);
 
-        this.logger.info(`Room created successfully with ID: ${newRoom._id}`);
+        await this.participantService.createParticipant(
+            newRoom.id.toString(), 
+            hostId, 
+            ParticipantRole.HOST
+        );
+
+        this.logger.info(`Room created successfully with ID: ${newRoom.id}, Code: ${newRoom.roomCode}`);
         return newRoom;
+    }
+
+    async joinRoomByCode(roomCode: string, userId: string): Promise<{room: IRoom, participant: any}> {
+        this.logger.info(`User ${userId} joining room with code: ${roomCode}`);
+
+        const room = await Room.findOne({ roomCode: roomCode.toUpperCase() });
+        if (!room) {
+            throw new Error('Room not found with this code');
+        }
+
+        const now = new Date();
+        if (now < room.startTime) {
+            throw new Error('Room has not started yet');
+        }
+        if (now > room.endTime) {
+            throw new Error('Room has already ended');
+        }
+
+        const validation = await this.participantService.validateUserCanJoinRoom(room.id.toString(), userId);
+        if (!validation.canJoin) {
+            throw new Error(validation.reason || 'Cannot join room');
+        }
+
+        const updatedRoom = await this.addParticipant(room.id.toString(), { userId });
+        if (!updatedRoom) {
+            throw new Error('Failed to join room');
+        }
+
+        const participant = await this.participantService.createParticipant(
+            room.id.toString(), 
+            userId, 
+            ParticipantRole.MEMBER
+        );
+
+        this.logger.info(`User ${userId} successfully joined room ${room.id} with code ${roomCode}`);
+        return { room: updatedRoom, participant };
+    }
+
+    async getRoomByCode(roomCode: string): Promise<IRoom | null> {
+        return Room.findOne({ roomCode: roomCode.toUpperCase() })
+            .populate('participants hostId', 'name email avatar');
     }
 
     async getAllRooms(filter: any = {}): Promise<IRoom[]> {
@@ -46,7 +89,6 @@ export default class RoomService {
 
     async getRoomById(roomId: string): Promise<IRoom | null> {
         this.logger.info(`Fetching room with ID: ${roomId}`);
-
         try {
             return await Room.findById(roomId).populate('participants hostId', 'name email avatar');
         } catch (error) {
@@ -55,18 +97,8 @@ export default class RoomService {
         }
     }
 
-    async updateRoom(roomId: string, updateData: UpdateRoomDTO): Promise<IRoom | null> {
+    async updateRoom(roomId: string, updateData: any): Promise<IRoom | null> {
         this.logger.info(`Updating room ${roomId} with data: ${JSON.stringify(updateData)}`);
-
-        if (updateData.startTime || updateData.duration) {
-            const room = await Room.findById(roomId);
-            if (!room) return null;
-
-            const newStartTime = updateData.startTime || room.startTime;
-            const newDuration = updateData.duration || room.durationInSeconds;
-            updateData.endTime = new Date(newStartTime.getTime() + newDuration * 60000);
-        }
-
         return Room.findByIdAndUpdate(
             roomId,
             { $set: updateData },
@@ -80,15 +112,10 @@ export default class RoomService {
         return result.deletedCount === 1;
     }
 
-    async addParticipant(
-        roomId: string,
-        participantData: AddParticipantDTO,
-    ): Promise<IRoom | null> {
-        // The participants array expects ObjectIds, but we're using string userIds for mediasoup
+    async addParticipant(roomId: string, participantData: AddParticipantDTO): Promise<IRoom | null> {
         if (!/^[0-9a-fA-F]{24}$/.test(participantData.userId)) {
             return Room.findById(roomId).populate('participants hostId', 'name email avatar');
         }
-
         return Room.findByIdAndUpdate(
             roomId,
             { $addToSet: { participants: participantData.userId } },
@@ -96,14 +123,10 @@ export default class RoomService {
         ).populate('participants hostId', 'name email avatar');
     }
 
-    async removeParticipant(
-        roomId: string,
-        participantData: RemoveParticipantDTO,
-    ): Promise<IRoom | null> {
+    async removeParticipant(roomId: string, participantData: RemoveParticipantDTO): Promise<IRoom | null> {
         if (!/^[0-9a-fA-F]{24}$/.test(participantData.userId)) {
             return Room.findById(roomId).populate('participants hostId', 'name email avatar');
         }
-
         return Room.findByIdAndUpdate(
             roomId,
             { $pull: { participants: participantData.userId } },
@@ -115,30 +138,13 @@ export default class RoomService {
         this.logger.info(`Fetching rooms for host: ${hostId}`);
         return Room.find({ hostId })
             .populate('participants hostId', 'name email avatar')
-            .sort({ roomStartTime: 1 });
+            .sort({ startTime: 1 });
     }
 
     async getRoomsByParticipant(userId: string): Promise<IRoom[]> {
         this.logger.info(`Fetching rooms for participant: ${userId}`);
         return Room.find({ participants: userId })
             .populate('participants hostId', 'name email avatar')
-            .sort({ roomStartTime: 1 });
-    }
-
-    async updateRoomStatus(roomId: string): Promise<IRoom | null> {
-        // this.logger.info(`Updating room ${roomId} status to ${status}`);
-        return Room.findByIdAndUpdate(roomId, { new: true });
-    }
-
-    async getUpcomingRooms(userId: string): Promise<IRoom[]> {
-        this.logger.info(`Fetching upcoming rooms for user: ${userId}`);
-        const now = new Date();
-        return Room.find({
-            $or: [{ hostId: userId }, { participants: userId }],
-            //   roomStartTime: { $gt: now },
-            //   status: { $in: [RoomStatus.SCHEDULED, RoomStatus.ONGOING] }
-        })
-            .populate('participants hostId', 'name email avatar')
-            .sort({ roomStartTime: 1 });
+            .sort({ startTime: 1 });
     }
 }

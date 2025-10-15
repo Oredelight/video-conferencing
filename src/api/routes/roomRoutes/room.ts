@@ -1,25 +1,26 @@
 import { Router } from 'express';
 import { RoomController } from '../../../controllers/roomController';
 import { Container } from 'typedi';
-import { tempAuthBypass } from '../../../middlewares/tempAuth';
+// import { tempAuthBypass } from '../../../middlewares/tempAuth';
+import { authMiddleware } from '../../../middlewares/authMiddleware';
 
-const router = Router();
+const roomRouter: Router = Router();
 const roomController = Container.get(RoomController);
 
-router.use(tempAuthBypass);
 
-router.post('/', roomController.createRoom);
+roomRouter.use(authMiddleware);
 
-router.get('/', roomController.getAllRooms);
+roomRouter.post('/create', roomController.createRoom);
+roomRouter.get('/', roomController.getAllRooms);
+roomRouter.get('/host', roomController.getRoomsByHost);
+roomRouter.get('/:id', roomController.getRoomById);
 
-router.get('/:id', roomController.getRoomById);
 
-router.put('/:id', roomController.updateRoom);
+roomRouter.post('/:id/participants', roomController.addParticipant);
+roomRouter.delete('/:id/participants', roomController.removeParticipant);
 
-router.delete('/:id', roomController.deleteRoom);
 
-router.post('/:id/participants', roomController.addParticipant);
+roomRouter.post('/join', roomController.joinRoomByCode);
+roomRouter.get('/code/:code', roomController.getRoomByCode);
 
-router.delete('/:id/participants', roomController.removeParticipant);
-
-export default router;
+export default roomRouter;

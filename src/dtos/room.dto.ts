@@ -1,16 +1,11 @@
 import { z } from 'zod';
-// import { RoomStatus } from '../models/Room';
 
-// export const RoomStatusEnum = z.nativeEnum(RoomStatus);
-
-
-const baseRoomSchema = {
+export const CreateRoomSchema = z.object({
   title: z.string().min(1, 'Title is required').max(100, 'Title too long'),
   description: z.string().min(1, 'Description is required').max(500, 'Description too long'),
   tag: z.string().min(1, 'Tag is required').max(50, 'Tag too long'),
-  roomImage: z.string().url('Invalid image URL').optional().or(z.literal('')),
-  // status: RoomStatusEnum.optional(),
-  isPrivateRoom: z.boolean().default(false),
+  roomBanner: z.string().url('Invalid image URL').optional().or(z.literal('')),
+  isPrivate: z.boolean().default(false),
   startTime: z.string().min(1, 'Start time is required').refine(
     (val) => !isNaN(Date.parse(val)),
     { message: "Invalid date format" }
@@ -18,61 +13,24 @@ const baseRoomSchema = {
   durationInSeconds: z.number({
     required_error: 'Duration is required',
     invalid_type_error: 'Duration must be a number'
-  }).min(60, 'Duration must be at least 1 minute').max(28800, 'Duration cannot exceed 8 hours'),
-  endTime: z.string().optional().refine(
-    (val) => !val || !isNaN(Date.parse(val)),
-    { message: "Invalid date format" }
-  ).transform((val) => val ? new Date(val) : undefined)
-};
-
-
-export const CreateRoomSchema = z.object({
-  ...baseRoomSchema
-}).refine(data => {
-  // Validate that roomEndTime is after roomStartTime if provided
-  if (data.endTime) {
-    return data.endTime > data.startTime;
-  }
-  return true;
-}, {
-  message: 'End time must be after start time',
-  path: ['endTime']
+  }).min(60, 'Duration must be at least 1 minute').max(28800, 'Duration cannot exceed 8 hours')
 });
-
-
-export const UpdateRoomSchema = z.object({
-  title: baseRoomSchema.title.optional(),
-  description: baseRoomSchema.description.optional(),
-  tag: baseRoomSchema.tag.optional(),
-  roomImage: baseRoomSchema.roomImage.optional(),
-  // status: baseRoomSchema.status.optional(),
-  isPrivateRoom: baseRoomSchema.isPrivateRoom.optional(),
-  startTime: baseRoomSchema.startTime.optional(),
-  duration: baseRoomSchema.durationInSeconds.optional(),
-  endTime: baseRoomSchema.endTime.optional()
-}).refine(data => {
-  // If both times are provided, validate order
-  if (data.startTime && data.endTime) {
-    return data.endTime > data.startTime;
-  }
-  return true;
-}, {
-  message: 'End time must be after start time',
-  path: ['endTime']
-});
-
 
 export const AddParticipantSchema = z.object({
   userId: z.string().min(1, 'User ID is required')
 });
 
-
 export const RemoveParticipantSchema = z.object({
   userId: z.string().min(1, 'User ID is required')
 });
 
+export const JoinRoomByCodeSchema = z.object({
+  roomCode: z.string()
+    .min(1, 'Room code is required')
+    .transform(val => val.toUpperCase())
+});
 
 export type CreateRoomDTO = z.infer<typeof CreateRoomSchema>;
-export type UpdateRoomDTO = z.infer<typeof UpdateRoomSchema>;
 export type AddParticipantDTO = z.infer<typeof AddParticipantSchema>;
 export type RemoveParticipantDTO = z.infer<typeof RemoveParticipantSchema>;
+export type JoinRoomByCodeDTO = z.infer<typeof JoinRoomByCodeSchema>;

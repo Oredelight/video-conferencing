@@ -1,18 +1,10 @@
 import { Schema, model, Document } from 'mongoose';
 
-// export enum RoomStatus {
-//   SCHEDULED = 'scheduled',
-//   ONGOING = 'ongoing',
-//   ENDED = 'ended',
-//   CANCELLED = 'cancelled'
-// }
-
 export interface IRoom extends Document {
   title: string;
   description: string;
   tag: string;
   roomBanner: string;
-  // status: RoomStatus;
   participants: Schema.Types.ObjectId[];
   hostId: Schema.Types.ObjectId;
   isPrivate: boolean;
@@ -20,6 +12,8 @@ export interface IRoom extends Document {
   durationInSeconds: number;
   endTime: Date;
   createdAt: Date;
+  roomCode: string;
+  
 }
 
 const roomSchema = new Schema<IRoom>({
@@ -45,11 +39,6 @@ const roomSchema = new Schema<IRoom>({
     type: String,
     default: ''
   },
-  // status: {
-  //   type: String,
-  //   enum: Object.values(RoomStatus),
-  //   default: RoomStatus.SCHEDULED
-  // },
   participants: [{
     type: Schema.Types.ObjectId,
     ref: 'User'
@@ -59,10 +48,10 @@ const roomSchema = new Schema<IRoom>({
     ref: 'User',
     required: true
   },
-  // isPrivateRoom: {
-  //   type: Boolean,
-  //   default: false
-  // },
+  isPrivate: {
+    type: Boolean,
+    default: false
+  },
   startTime: {
     type: Date,
     required: true
@@ -71,23 +60,39 @@ const roomSchema = new Schema<IRoom>({
     type: Number,
     required: true,
     min: 1,
-    max: 28800 // Max 8 hours
+    max: 28800
   },
-  // endTime: {
-  //   type: Date,
-  //   required: true
-  // },
+  endTime: {
+    type: Date,
+    required: false
+  },
   createdAt: {
     type: Date,
     default: Date.now
+  },
+  roomCode: {
+    type: String,
+    unique: true,
+    sparse: true,
+    trim: true,
+    uppercase: true
   }
 });
 
-// Pre-save hook to calculate roomEndTime if not provided
 roomSchema.pre('save', function(next) {
   if (!this.endTime) {
-    this.endTime = new Date(this.startTime.getTime() + this.durationInSeconds * 60000);
+    this.endTime = new Date(this.startTime.getTime() + this.durationInSeconds * 1000);
   }
+  
+  if (!this.roomCode) {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let result = '';
+    for (let i = 0; i < 6; i++) {
+      result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    this.roomCode = result;
+  }
+  
   next();
 });
 
