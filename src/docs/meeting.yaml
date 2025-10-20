@@ -19,24 +19,18 @@ components:
         tag:
           type: string
           description: Room tag or category
-        roomImage:
+        roomBanner:
           type: string
-          format: uri
-          description: URL to room image
-        status:
-          type: string
-          enum: [scheduled, ongoing, ended, cancelled]
-          default: scheduled
-          description: Current status of the room
+          description: URL to room banner image
         participants:
           type: array
           items:
-            $ref: '#/components/schemas/User'
-          description: List of participants in the room
+            type: string
+          description: List of participant IDs
         hostId:
           type: string
           description: ID of the room host
-        isPrivateRoom:
+        isPrivate:
           type: boolean
           default: false
           description: Whether the room is private
@@ -53,107 +47,94 @@ components:
           type: string
           format: date-time
           description: Room end time
+        roomCode:
+          type: string
+          description: Unique code for joining the room
         createdAt:
           type: string
           format: date-time
           description: Creation timestamp
 
-    User:
+    CreateRoomRequest:
       type: object
-      properties:
-        _id:
-          type: string
-        email:
-          type: string
-          format: email
-        firstName:
-          type: string
-        lastName:
-          type: string
-        profileImageString:
-          type: string
-        accountType:
-          type: string
-          enum: [basic, google]
-          default: basic
-        isActivated:
-          type: boolean
-          default: false
-
-    CreateRoomDTO:
-      type: object
-      required: [title, description, tag, roomStartTime, duration]
+      required:
+        - title
+        - description
+        - tag
+        - startTime
+        - durationInSeconds
       properties:
         title:
           type: string
-          example: Weekly Team Meeting
+          example: "Team Meeting"
         description:
           type: string
-          example: Our regular weekly sync
+          example: "Weekly team sync meeting"
         tag:
           type: string
-          example: team
-        roomImage:
+          example: "business"
+        roomBanner:
           type: string
-          format: uri
-          example: https://example.com/room.jpg
-        isPrivateRoom:
+          example: ""
+        startTime:
+          type: string
+          format: date-time
+          example: "2024-01-15T10:00:00Z"
+        durationInSeconds:
+          type: integer
+          example: 3600
+        isPrivate:
           type: boolean
           example: false
-        roomStartTime:
-          type: string
-          format: date-time
-          example: 2023-12-31T14:00:00Z
-        duration:
-          type: integer
-          example: 60
 
-    UpdateRoomDTO:
+    AddParticipantRequest:
+      type: object
+      required:
+        - userId
+      properties:
+        userId:
+          type: string
+          example: "507f1f77bcf86cd799439012"
+
+    RemoveParticipantRequest:
+      type: object
+      required:
+        - userId
+      properties:
+        userId:
+          type: string
+          example: "507f1f77bcf86cd799439012"
+
+    JoinRoomRequest:
+      type: object
+      required:
+        - roomCode
+      properties:
+        roomCode:
+          type: string
+          example: "ABC123"
+
+    SuccessResponse:
       type: object
       properties:
-        title:
-          type: string
-          example: Updated Team Meeting
-        description:
-          type: string
-          example: Updated agenda
-        tag:
-          type: string
-          example: updated-tag
-        roomImage:
-          type: string
-          format: uri
-          example: https://example.com/new-room.jpg
-        status:
-          type: string
-          enum: [scheduled, ongoing, ended, cancelled]
-          example: ongoing
-        isPrivateRoom:
+        success:
           type: boolean
           example: true
-        roomStartTime:
+        message:
           type: string
-          format: date-time
-          example: 2024-01-07T15:00:00Z
-        duration:
-          type: integer
-          example: 90
+        data:
+          type: object
 
-    AddParticipantDTO:
+    ErrorResponse:
       type: object
-      required: [userId]
       properties:
-        userId:
+        success:
+          type: boolean
+          example: false
+        message:
           type: string
-          example: 5f8d0d55b54764421b7156d3
-
-    RemoveParticipantDTO:
-      type: object
-      required: [userId]
-      properties:
-        userId:
+        error:
           type: string
-          example: 5f8d0d55b54764421b7156d3
 
   securitySchemes:
     bearerAuth:
@@ -162,7 +143,7 @@ components:
       bearerFormat: JWT
 
 paths:
-  /rooms:
+  /rooms/create:
     post:
       summary: Create a new room
       tags: [Rooms]
@@ -173,19 +154,33 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateRoomDTO'
+              $ref: '#/components/schemas/CreateRoomRequest'
       responses:
-        '201':
+        201:
           description: Room created successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Room'
-        '400':
-          description: Invalid input data
-        '401':
-          description: Unauthorized
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Room'
+        400:
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
+  /rooms:
     get:
       summary: Get all rooms with optional filtering
       tags: [Rooms]
@@ -193,22 +188,62 @@ paths:
         - bearerAuth: []
       parameters:
         - in: query
-          name: status
+          name: tag
           schema:
             type: string
-            enum: [scheduled, ongoing, ended, cancelled]
-          description: Filter by room status
+          description: Filter by room tag
+        - in: query
+          name: isPrivate
+          schema:
+            type: boolean
+          description: Filter by privacy status
       responses:
-        '200':
-          description: List of rooms retrieved successfully
+        200:
+          description: List of all rooms retrieved successfully
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Room'
-        '401':
-          description: Unauthorized
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Room'
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /rooms/host:
+    get:
+      summary: Get rooms created by current host
+      tags: [Rooms]
+      security:
+        - bearerAuth: []
+      responses:
+        200:
+          description: Host's rooms retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Room'
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
   /rooms/{id}:
     get:
@@ -222,69 +257,31 @@ paths:
           required: true
           schema:
             type: string
+          description: Room ID
       responses:
-        '200':
-          description: Room retrieved successfully
+        200:
+          description: Room details retrieved successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Room'
-        '404':
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Room'
+        404:
           description: Room not found
-        '401':
-          description: Unauthorized
-
-    put:
-      summary: Update a room
-      tags: [Rooms]
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpdateRoomDTO'
-      responses:
-        '200':
-          description: Room updated successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Room'
-        '404':
-          description: Room not found
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden - Only room host can update
-
-    delete:
-      summary: Delete a room
-      tags: [Rooms]
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Room deleted successfully
-        '404':
-          description: Room not found
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden - Only room host can delete
+                $ref: '#/components/schemas/ErrorResponse'
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
   /rooms/{id}/participants:
     post:
@@ -298,25 +295,37 @@ paths:
           required: true
           schema:
             type: string
+          description: Room ID
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/AddParticipantDTO'
+              $ref: '#/components/schemas/AddParticipantRequest'
       responses:
-        '200':
+        200:
           description: Participant added successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Room'
-        '404':
-          description: Room or user not found
-        '401':
-          description: Unauthorized
-        '400':
-          description: User already in room
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Room'
+        404:
+          description: Room not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
     delete:
       summary: Remove participant from room
@@ -329,22 +338,118 @@ paths:
           required: true
           schema:
             type: string
+          description: Room ID
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/RemoveParticipantDTO'
+              $ref: '#/components/schemas/RemoveParticipantRequest'
       responses:
-        '200':
+        200:
           description: Participant removed successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Room'
-        '404':
-          description: Room or user not found
-        '401':
-          description: Unauthorized
-        '400':
-          description: User not in room
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Room'
+        404:
+          description: Room not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /rooms/join:
+    post:
+      summary: Join a room using room code
+      tags: [Rooms]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinRoomRequest'
+      responses:
+        200:
+          description: Successfully joined room
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          room:
+                            $ref: '#/components/schemas/Room'
+                          participant:
+                            type: object
+        400:
+          description: User already active in this room or room has ended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        404:
+          description: Room not found with this code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /rooms/code/{code}:
+    get:
+      summary: Get room details by code (Public)
+      tags: [Rooms]
+      parameters:
+        - in: path
+          name: code
+          required: true
+          schema:
+            type: string
+          description: Room code
+      responses:
+        200:
+          description: Room details retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Room'
+        404:
+          description: Room not found with this code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
