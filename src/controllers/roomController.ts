@@ -27,13 +27,20 @@ export class RoomController {
     try {
       const validatedData: CreateRoomDTO = CreateRoomSchema.parse(req.body);
       const hostId = (req as any).user._id;
+      
+      if (!hostId) {
+        throw new BadRequestError(req, 'User ID not found in request');
+      }
+      
       const room = await this.roomService.createRoom(validatedData, hostId);
       return customResponse.success(201, 'Room created successfully', room);
     } catch (error) {
+      this.logger.error(`Create room error: ${error}`);
       next(error);
     }
   };
 
+  
   public getAllRooms = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const customResponse = new CustomResponse(res);
     try {
