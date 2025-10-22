@@ -1,4 +1,4 @@
-export const tokenExtractor = ( bearerToken: string ): string => {
-    const token = bearerToken && bearerToken.split(' ')[1];
-    return token;
-}
+export const tokenExtractor = (authorizationHeader: string): string => {
+    if (!authorizationHeader) return '';
+    return authorizationHeader.replace('Bearer ', '').trim();
+};
