@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const RoomJoinDataSchema = z.object({
-  roomId: z.string().min(1, 'Room ID is required').max(100, 'Room ID too long'),
+  roomCode: z.string().min(1, 'Room code is required').max(6, 'Room code too long'),
   userId: z.string().min(1, 'User ID is required').max(100, 'User ID too long'),
   peerName: z.string().min(1, 'Peer name is required').max(50, 'Peer name too long'),
 });
