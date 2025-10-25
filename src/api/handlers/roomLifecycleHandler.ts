@@ -1,11 +1,11 @@
+import { LoggerService } from '@/config/winston.logger';
+import { RoomJoinDataSchema, validateSocketData } from '@/schemas/socketValidation';
+import { MediasoupService } from '@/services/mediasoupService';
+import { RoomParticipantService } from '@/services/roomParticipantService';
+import RoomService from '@/services/roomService';
+import { ClientToServerEvents, ServerToClientEvents } from '@/types/socket.types';
 import { Socket } from 'socket.io';
 import { Inject, Service } from 'typedi';
-import { LoggerService } from '@/config/winston.logger';
-import RoomService from '@/services/roomService';
-import { RoomParticipantService } from '@/services/roomParticipantService';
-import { MediasoupService } from '@/services/mediasoupService';
-import { ClientToServerEvents, ServerToClientEvents } from '@/types/socket.types';
-import { RoomJoinDataSchema, validateSocketData } from '@/schemas/socketValidation';
 
 @Service('roomLifecycleHandler')
 export class RoomLifecycleHandler {
@@ -29,16 +29,16 @@ export class RoomLifecycleHandler {
                 return;
             }
 
-            const { roomId, userId, peerName } = validation.data;
+            const { roomCode, userId, peerName } = validation.data;
 
-            const room = await this.roomService.getRoomById(roomId);
+            const room = await this.roomService.getRoomByCode(roomCode);
             if (!room) {
                 socket.emit('join-room-error', { message: 'Room not found' });
                 return;
             }
 
             const canJoinCheck = await this.roomParticipantService.validateUserCanJoinRoom(
-                roomId,
+                room.id,
                 userId,
             );
             if (!canJoinCheck.canJoin) {
@@ -48,27 +48,27 @@ export class RoomLifecycleHandler {
                 return;
             }
 
-            await this.roomParticipantService.createParticipant(roomId, userId);
-            await this.roomService.addParticipant(roomId, { userId });
-            const router = await this.mediasoupService.getOrCreateRoom(roomId);
-            const newPeer = await this.mediasoupService.addPeer(roomId, peerName, socket.id, userId);
+            await this.roomParticipantService.createParticipant(room.id, userId);
+            await this.roomService.addParticipant(room.id, { userId });
+            const router = await this.mediasoupService.getOrCreateRoom(room.id);
+            const newPeer = await this.mediasoupService.addPeer(room.id, peerName, socket.id, userId);
 
-            socket.join(roomId);
-            socket.to(roomId).emit('new-peer', {
+            socket.join(room.id);
+            socket.to(room.id).emit('new-peer', {
                 peerId: newPeer.id,
                 peerName: newPeer.name,
             });
 
             const existingProducers = await this.mediasoupService.getProducersInRoom(
-                roomId,
+                room.id,
                 socket.id,
             );
             const existingPeers = await this.mediasoupService.getExistingPeersInRoom(
-                roomId,
+                room.id,
                 socket.id,
             );
             socket.emit('join-room-success', {
-                roomId,
+                roomId: room.id,
                 rtpCapabilities: router.rtpCapabilities,
                 existingProducers,
                 existingPeers,
