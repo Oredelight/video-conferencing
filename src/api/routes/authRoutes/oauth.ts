@@ -1,7 +1,7 @@
 import express from 'express';
 import passport from 'passport';
 import Container from 'typedi';
-import { OauthController } from '../../../controllers/oauthController';
+import { OauthController } from '@controllers/oauthController';
 
 const googleOauthRouter = express.Router();
 const oauthController = Container.get(OauthController);

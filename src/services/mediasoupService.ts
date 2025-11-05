@@ -1,12 +1,12 @@
 import { Inject, Service } from 'typedi';
 import { types } from 'mediasoup';
 import { Server } from 'socket.io';
-import { LoggerService } from '@/config/winston.logger';
-import { WorkerManager } from './mediasoup/workerManager';
-import { RouterManager } from './mediasoup/routerManager';
-import { TransportManager } from './mediasoup/transportManager';
-import { MediaManager } from './mediasoup/mediaManager';
-import { PeerManager } from './mediasoup/peerManager';
+import { LoggerService } from '@config/winston.logger';
+import { WorkerManager } from '@services/mediasoup/workerManager';
+import { RouterManager } from '@services/mediasoup/routerManager';
+import { TransportManager } from '@services/mediasoup/transportManager';
+import { MediaManager } from '@services/mediasoup/mediaManager';
+import { PeerManager } from '@services/mediasoup/peerManager';
 
 interface PeerInfo {
     id: string;

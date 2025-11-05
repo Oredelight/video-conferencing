@@ -1,9 +1,9 @@
-import { CreateEmailDTO, LoginUserDTO, UpdateNameDTO, UserData } from 'dtos/auth.dto';
+import { CreateEmailDTO, LoginUserDTO, UpdateNameDTO, UserData } from '@dtos/auth.dto';
 import mongoose from 'mongoose';
-import { User, IUser } from 'models/User';
+import { User, IUser } from '@models/User';
 import { Service, Inject } from 'typedi';
-import { LoggerService } from 'config/winston.logger';
-import BCrypt from 'utils/bcrypt';
+import { LoggerService } from '@config/winston.logger';
+import BCrypt from '@utils/bcrypt';
 
 @Service('userRepository')
 export class UserRepository {

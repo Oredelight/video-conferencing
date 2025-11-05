@@ -1,7 +1,7 @@
 import { Inject, Service } from 'typedi';
-import { transporter } from 'config/emailConfig';
-import { LoggerService } from 'config/winston.logger';
-import { GMAIL_USERNAME } from '@/config/env';
+import { transporter } from '@config/emailConfig';
+import { LoggerService } from '@config/winston.logger';
+import { GMAIL_USERNAME } from '@config/env';
 
 // @Service('emailService')
 export default class EmailService {

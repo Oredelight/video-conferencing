@@ -1,6 +1,6 @@
 import { Container } from 'typedi';
 import { Router } from 'express';
-import { FileController } from '@/controllers/fileController';
+import { FileController } from '@controllers/fileController';
 
 const router = Router();
 const fileController : FileController = Container.get('fileController')

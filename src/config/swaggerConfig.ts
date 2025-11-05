@@ -1,5 +1,5 @@
 import swaggerJSDoc, { Options } from 'swagger-jsdoc';
-import { PORT } from './env';
+import { PORT } from '@config/env';
 
 const options: Options = {
   definition: {
@@ -16,7 +16,7 @@ const options: Options = {
       },
     ],
   },
-  apis: ['src/docs/*.yaml'], 
+  apis: ['src/docs/*.yaml'],
 };
 
 export const swaggerSpec = swaggerJSDoc(options);

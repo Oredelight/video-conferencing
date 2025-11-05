@@ -1,7 +1,7 @@
 import { Server } from 'socket.io';
-import { LoggerService } from './winston.logger';
+import { LoggerService } from '@config/winston.logger';
 import { Container } from 'typedi';
-import { ClientToServerEvents, ServerToClientEvents } from '@/types/socket.types';
+import { ClientToServerEvents, ServerToClientEvents } from '@/src/types/socket.types';
 import RoomGateway from '@api/gateways/roomGateway';
 
 export function createSocketServer(

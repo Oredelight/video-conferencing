@@ -1,6 +1,6 @@
 import { Inject, Service } from 'typedi';
-import { LoggerService } from '@/config/winston.logger';
-import { MediasoupSessionManager } from '../mediasoupSessionManager';
+import { LoggerService } from '@config/winston.logger';
+import { MediasoupSessionManager } from '@services/mediasoupSessionManager';
 
 interface PeerInfo {
     id: string;

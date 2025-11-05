@@ -1,14 +1,14 @@
 import { Server, Socket } from 'socket.io';
 import { Inject, Service } from 'typedi';
-import { LoggerService } from '@/config/winston.logger';
-import { MediasoupService } from '@/services/mediasoupService';
-import { ClientToServerEvents, ServerToClientEvents } from '@/types/socket.types';
+import { LoggerService } from '@config/winston.logger';
+import { MediasoupService } from '@services/mediasoupService';
+import { ClientToServerEvents, ServerToClientEvents } from '@/src/types/socket.types';
 import {
     ConsumeDataSchema,
     ProduceDataSchema,
     ResumeConsumerDataSchema,
     validateSocketData,
-} from '@/schemas/socketValidation';
+} from '@schemas/socketValidation';
 
 @Service('mediaHandler')
 export class MediaHandler {

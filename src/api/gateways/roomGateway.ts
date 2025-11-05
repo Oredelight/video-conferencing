@@ -1,11 +1,11 @@
 import { Server, Socket } from 'socket.io';
 import { Inject, Service } from 'typedi';
-import { LoggerService } from '@/config/winston.logger';
-import { RoomLifecycleHandler } from '@/api/handlers/roomLifecycleHandler';
-import { WebRtcTransportHandler } from '@/api/handlers/webRtcTransportHandler';
-import { MediaHandler } from '@/api/handlers/mediaHandler';
-import { PeerManagementHandler } from '@/api/handlers/peerManagementHandler';
-import { ClientToServerEvents, ServerToClientEvents } from '@/types/socket.types';
+import { LoggerService } from '@config/winston.logger';
+import { RoomLifecycleHandler } from '@api/handlers/roomLifecycleHandler';
+import { WebRtcTransportHandler } from '@api/handlers/webRtcTransportHandler';
+import { MediaHandler } from '@api/handlers/mediaHandler';
+import { PeerManagementHandler } from '@api/handlers/peerManagementHandler';
+import { ClientToServerEvents, ServerToClientEvents } from '@/src/types/socket.types';
 
 @Service('roomGateway')
 export default class RoomGateway {

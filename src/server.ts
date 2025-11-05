@@ -1,12 +1,12 @@
 import 'reflect-metadata';
-import { LoggerService } from './config/winston.logger';
+import { LoggerService } from '@config/winston.logger';
 import app from './app';
-import { loadDependencies } from './config/dependencyInjection';
-import dbConnection from './config/databaseConfig';
+import { loadDependencies } from '@config/dependencyInjection';
+import dbConnection from '@config/databaseConfig';
 import mongoose from 'mongoose';
-import { PORT } from './config/env';
+import { PORT } from '@config/env';
 import { Container } from 'typedi';
-import { transporter } from 'config/emailConfig';
+import { transporter } from '@config/emailConfig';
 import { createServer } from 'http';
 import { createSocketServer } from '@config/socketConfig';
 

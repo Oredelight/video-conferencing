@@ -2,15 +2,15 @@ import 'reflect-metadata';
 import { Request, Response, NextFunction } from 'express';
 import { Service, Inject } from 'typedi';
 import { Logger } from 'winston';
-import { JwtService } from 'services/jwtService';
-import { UserNotFoundError } from 'utils/shared/customErrorClasses';
-import { NODE_ENV, REFRESH_TOKEN_EXPIRATION } from '@/config/env';
-import CustomResponse from '@/utils/shared/CustomResponse';
-import { IAuthToken } from '@/models/AuthToken';
-import { UserRepository } from '@/repositories/userRepository';
-import { AuthTokenRepository } from '@/repositories/tokenRepository';
-import { BasicAuthTokenDTO, BasicAuthTokenSchema } from '@/dtos/auth.dto';
-import { FRONTEND_BASE_URI } from '@/config/env';
+import { JwtService } from '@services/jwtService';
+import { UserNotFoundError } from '@utils/shared/customErrorClasses';
+import { NODE_ENV, REFRESH_TOKEN_EXPIRATION } from '@config/env';
+import CustomResponse from '@utils/shared/CustomResponse';
+import { IAuthToken } from '@models/AuthToken';
+import { UserRepository } from '@repositories/userRepository';
+import { AuthTokenRepository } from '@repositories/tokenRepository';
+import { BasicAuthTokenDTO, BasicAuthTokenSchema } from '@dtos/auth.dto';
+import { FRONTEND_BASE_URI } from '@config/env';
 
 @Service()
 export class OauthController {

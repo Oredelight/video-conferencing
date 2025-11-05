@@ -7,8 +7,8 @@ import {
     RemoveParticipantDTO,
     JoinRoomByCodeDTO
 } from '../dtos/room.dto';
-import { MeetingRepository } from '@/repositories/meetingRepository';
-import { RoomParticipantService } from './roomParticipantService';
+import { MeetingRepository } from '@repositories/meetingRepository';
+import { RoomParticipantService } from '@services/roomParticipantService';
 import { ParticipantRole } from '@models/RoomParticipant';
 
 @Service('roomService')
@@ -31,8 +31,8 @@ export default class RoomService {
         const newRoom = await this.meetingRepository.createRoom(newRoomData);
 
         await this.participantService.createParticipant(
-            newRoom.id.toString(), 
-            hostId, 
+            newRoom.id.toString(),
+            hostId,
             ParticipantRole.HOST
         );
 
@@ -67,8 +67,8 @@ export default class RoomService {
         }
 
         const participant = await this.participantService.createParticipant(
-            room.id.toString(), 
-            userId, 
+            room.id.toString(),
+            userId,
             ParticipantRole.MEMBER
         );
 

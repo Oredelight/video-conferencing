@@ -2,10 +2,10 @@ import { Strategy as GoogleStrategy, Profile, VerifyCallback } from 'passport-go
 import passport from 'passport';
 import { User, IUser, AccountType } from '../models/User';
 import Container from 'typedi';
-import { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI } from '../config/env'; 
-import { IAuthToken } from '@/models/AuthToken';
-import { AuthTokenRepository } from '@/repositories/tokenRepository';
-import { LoggerService } from '@/config/winston.logger';
+import { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI } from '../config/env';
+import { IAuthToken } from '@models/AuthToken';
+import { AuthTokenRepository } from '@repositories/tokenRepository';
+import { LoggerService } from '@config/winston.logger';
 
 passport.use(
     new GoogleStrategy(

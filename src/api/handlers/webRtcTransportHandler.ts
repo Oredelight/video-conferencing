@@ -1,17 +1,17 @@
 import { Socket } from 'socket.io';
 import { Inject, Service } from 'typedi';
-import { LoggerService } from '@/config/winston.logger';
-import { MediasoupService } from '@/services/mediasoupService';
+import { LoggerService } from '@config/winston.logger';
+import { MediasoupService } from '@services/mediasoupService';
 import {
     ClientToServerEvents,
     ServerToClientEvents,
-} from '@/types/socket.types';
+} from '@/src/types/socket.types';
 import {
     GetRouterRtpCapabilitiesSchema,
     WebRtcTransportDataSchema,
     ConnectTransportDataSchema,
     validateSocketData,
-} from '@/schemas/socketValidation';
+} from '@schemas/socketValidation';
 
 @Service('webRtcTransportHandler')
 export class WebRtcTransportHandler {

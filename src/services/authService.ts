@@ -8,18 +8,18 @@ import {
     UserData,
     VerifyEmailDTO,
     ResetPasswordDto,
-} from 'dtos/auth.dto';
-import { UserRepository } from 'repositories/userRepository';
+} from '@dtos/auth.dto';
+import { UserRepository } from '@repositories/userRepository';
 import { Inject, Service } from 'typedi';
-import { IUser } from 'models/User';
-import { BadRequestError } from 'utils/shared/customErrorClasses';
+import { IUser } from '@models/User';
+import { BadRequestError } from '@utils/shared/customErrorClasses';
 import { JwtService } from './jwtService';
-import BCrypt from 'utils/bcrypt';
-import { IAuthToken } from 'models/AuthToken';
-import { AuthTokenRepository } from 'repositories/tokenRepository';
-import { userSignedUpQueue, resetPasswordEmailQueue } from 'jobs/queue';
-import { NODE_ENV, REFRESH_TOKEN_EXPIRATION } from '@/config/env';
-import { LoggerService } from '@/config/winston.logger';
+import BCrypt from '@utils/bcrypt';
+import { IAuthToken } from '@models/AuthToken';
+import { AuthTokenRepository } from '@repositories/tokenRepository';
+import { userSignedUpQueue, resetPasswordEmailQueue } from '@jobs/queue';
+import { NODE_ENV, REFRESH_TOKEN_EXPIRATION } from '@config/env';
+import { LoggerService } from '@config/winston.logger';
 
 @Service('authService')
 export class AuthService {
@@ -136,7 +136,7 @@ export class AuthService {
         if (!user) throw new BadRequestError(request, `User with email ${email} does not exist!`);
 
         const token: IAuthToken = await this.authTokenRepository.createToken(user);
-        
+
         await resetPasswordEmailQueue.add('initiatePasswordReset', { user, token });
         return 'Password reset email sent successfully!';
     }

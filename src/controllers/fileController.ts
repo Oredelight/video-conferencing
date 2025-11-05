@@ -1,11 +1,11 @@
 import { Request, Response, NextFunction } from 'express';
 
-import { LoggerService } from "@/config/winston.logger";
-import { FileService } from "@/services/fileService";
+import { LoggerService } from "@config/winston.logger";
+import { FileService } from "@services/fileService";
 import { Inject , Service} from "typedi";
 import CustomResponse from '@utils/shared/CustomResponse';
-import { GetFileByCloudIdSchema, GetFileByIdSchema, UploadFileSchema } from '@/dtos/fileUpload.dto';
-import { BadRequestError } from '@/utils/shared/customErrorClasses';
+import { GetFileByCloudIdSchema, GetFileByIdSchema, UploadFileSchema } from '@dtos/fileUpload.dto';
+import { BadRequestError } from '@utils/shared/customErrorClasses';
 
 
 @Service('fileController')

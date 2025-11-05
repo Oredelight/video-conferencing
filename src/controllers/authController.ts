@@ -1,8 +1,8 @@
 import { Service, Inject } from 'typedi';
 import { Request, Response, NextFunction } from 'express';
 import { Logger } from 'winston';
-import { AuthService } from 'services/authService';
-import CustomResponse from 'utils/shared/CustomResponse';
+import { AuthService } from '@services/authService';
+import CustomResponse from '@utils/shared/CustomResponse';
 import {
     CreateEmailDTO,
     CreateEmailSchema,
@@ -15,8 +15,8 @@ import {
     UserData,
     VerifyEmailDTO,
     VerifyEmailSchema,
-} from 'dtos/auth.dto';
-import { BadRequestError } from 'utils/shared/customErrorClasses';
+} from '@dtos/auth.dto';
+import { BadRequestError } from '@utils/shared/customErrorClasses';
 
 @Service()
 export class AuthController {

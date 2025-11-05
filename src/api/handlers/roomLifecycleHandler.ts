@@ -1,9 +1,9 @@
-import { LoggerService } from '@/config/winston.logger';
-import { RoomJoinDataSchema, validateSocketData } from '@/schemas/socketValidation';
-import { MediasoupService } from '@/services/mediasoupService';
-import { RoomParticipantService } from '@/services/roomParticipantService';
-import RoomService from '@/services/roomService';
-import { ClientToServerEvents, ServerToClientEvents } from '@/types/socket.types';
+import { LoggerService } from '@config/winston.logger';
+import { RoomJoinDataSchema, validateSocketData } from '@schemas/socketValidation';
+import { MediasoupService } from '@services/mediasoupService';
+import { RoomParticipantService } from '@services/roomParticipantService';
+import RoomService from '@services/roomService';
+import { ClientToServerEvents, ServerToClientEvents } from '@/src/types/socket.types';
 import { Socket } from 'socket.io';
 import { Inject, Service } from 'typedi';
 
@@ -76,7 +76,7 @@ export class RoomLifecycleHandler {
         } catch (error) {
             this.logger.error(`Error joining room: ${(error as Error).message}`);
 
-           
+
             const errorMessage = (error as Error).message;
             let userMessage = 'Unable to join room. Please try again.';
 

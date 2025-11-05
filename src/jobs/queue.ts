@@ -1,5 +1,5 @@
 import { Queue } from "bullmq";
-import { redisInstance } from "config/redisConnection";
+import { redisInstance } from "@config/redisConnection";
 
 const userSignedUpQueue : Queue = new Queue('userSignedUp',{
     connection : redisInstance

@@ -1,9 +1,9 @@
 import { Inject, Service } from 'typedi';
 import { types } from 'mediasoup';
-import { LoggerService } from '@/config/winston.logger';
+import { LoggerService } from '@config/winston.logger';
 import { RouterManager } from './routerManager';
-import { MediasoupSessionManager } from '../mediasoupSessionManager';
-import { mediasoupConfig } from '@/config/mediasoupConfig';
+import { MediasoupSessionManager } from '@services/mediasoupSessionManager';
+import { mediasoupConfig } from '@config/mediasoupConfig';
 
 @Service('transportManager')
 export class TransportManager {

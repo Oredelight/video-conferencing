@@ -1,13 +1,13 @@
 import 'reflect-metadata';
-import { UserRepository } from 'repositories/userRepository';
+import { UserRepository } from '@repositories/userRepository';
 import { Request, Response, NextFunction } from 'express';
-import { UnauthorizedError, NotFoundError, UserNotFoundError } from 'utils/shared/customErrorClasses';
-import { JwtService } from 'services/jwtService';
+import { UnauthorizedError, NotFoundError, UserNotFoundError } from '@utils/shared/customErrorClasses';
+import { JwtService } from '@services/jwtService';
 import { Service, Inject } from 'typedi';
-import { tokenExtractor } from 'utils/tokenExtractor';
-import CustomResponse from 'utils/shared/CustomResponse';
-import { CreateEmailDTO, CreateEmailSchema } from 'dtos/auth.dto';
-import { JWT_EXPIRATION } from 'config/env';
+import { tokenExtractor } from '@utils/tokenExtractor';
+import CustomResponse from '@utils/shared/CustomResponse';
+import { CreateEmailDTO, CreateEmailSchema } from '@dtos/auth.dto';
+import { JWT_EXPIRATION } from '@config/env';
 
 @Service()
 export class AuthMiddleware {
@@ -71,12 +71,12 @@ export class AuthMiddleware {
 
             const tokenValidity = await this.jwtService.isTokenExpired(token);
             if (tokenValidity) {
-                
+
                 customResponse.unauthorized(401, `Unauthorized access to path: ${request.path}. Use refresh token.`);
-                return; 
+                return;
             }
 
-           
+
             const payload = await this.jwtService.extractPayload(token);
             (request as any).user = payload; // Cast as IUser if you extend Request interface later
 

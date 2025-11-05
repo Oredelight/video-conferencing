@@ -1,6 +1,6 @@
 import { Inject, Service } from 'typedi';
 import { Redis } from 'ioredis';
-import { LoggerService } from '@/config/winston.logger';
+import { LoggerService } from '@config/winston.logger';
 
 export interface PeerData {
     roomId: string;

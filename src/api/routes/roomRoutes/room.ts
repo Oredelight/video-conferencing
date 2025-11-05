@@ -1,8 +1,8 @@
 // In roomRouter.ts
 import { Router } from 'express';
-import { RoomController } from '../../../controllers/roomController';
+import { RoomController } from '@controllers/roomController';
 import { Container } from 'typedi';
-import { AuthMiddleware } from '../../../middlewares/authMiddleware';
+import { AuthMiddleware } from '@middlewares/authMiddleware';
 
 const roomRouter: Router = Router();
 const roomController = Container.get(RoomController);

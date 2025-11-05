@@ -3,8 +3,8 @@
     /* Language and Environment */
     "target": "ES2022",
     "lib": ["ES2022"],
-    "module": "CommonJS",
-    "moduleResolution": "node",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
     "resolveJsonModule": true,
     "allowJs": false,
 
@@ -27,19 +27,22 @@
     "exactOptionalPropertyTypes": false,
 
     /* Modules */
-    "baseUrl": "./src",
+    // "baseUrl": "./src",
     "paths": {
       "@/*": ["./*"],
-      "@controllers/*": ["controllers/*"],
-      "@services/*": ["services/*"],
-      "@models/*": ["models/*"],
-      "@middleware/*": ["middleware/*"],
-      "@utils/*": ["utils/*"],
-      "@config/*": ["config/*"],
-      "@types/*": ["types/*"],
-      "@jobs/*": ["jobs/*"],
-      "@routes/*": ["api/routes/*"],
-      "@api/*": ["api/*"]
+      "@controllers/*": ["./src/controllers/*"],
+      "@services/*": ["./src/services/*"],
+      "@models/*": ["./src/models/*"],
+      "@middlewares/*": ["./src/middlewares/*"],
+      "@utils/*": ["./src/utils/*"],
+      "@config/*": ["./src/config/*"],
+      "@types/*": ["./src/types/*"],
+      "@jobs/*": ["./src/jobs/*"],
+      "@routes/*": ["./src/api/routes/*"],
+      "@api/*": ["./src/api/*"],
+      "@dtos/*": ["./src/dtos/*"],
+      "@repositories/*": ["./src/repositories/*"],
+      "@schemas/*": ["./src/schemas/*"]
     },
     "typeRoots": ["./node_modules/@types", "./src/types"],
 

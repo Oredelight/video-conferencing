@@ -1,7 +1,7 @@
 import { Worker } from 'bullmq';
-import { redisInstance } from '../config/redisConnection';
-import { LoggerService } from '../config/winston.logger';
-import EmailService from '../services/emailService';
+import { redisInstance } from '@config/redisConnection';
+import { LoggerService } from '@config/winston.logger';
+import EmailService from '@services/emailService';
 
 const logger = new LoggerService();
 const emailService = new EmailService(logger);

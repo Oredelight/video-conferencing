@@ -1,10 +1,10 @@
 import { Service, Inject } from 'typedi';
 import { Request, Response, NextFunction } from 'express';
-import RoomService from '../services/roomService'; 
+import RoomService from '@services/roomService';
 import { Logger } from 'winston';
-import { 
-  CreateRoomDTO, 
-  AddParticipantDTO, 
+import {
+  CreateRoomDTO,
+  AddParticipantDTO,
   RemoveParticipantDTO,
   JoinRoomByCodeDTO,
   CreateRoomSchema,
@@ -18,7 +18,7 @@ import { BadRequestError } from '../utils/shared/customErrorClasses';
 @Service()
 export class RoomController {
   constructor(
-    @Inject('roomService') private roomService: RoomService, 
+    @Inject('roomService') private roomService: RoomService,
     @Inject('logger') private logger: Logger,
   ) {}
 
@@ -27,11 +27,11 @@ export class RoomController {
     try {
       const validatedData: CreateRoomDTO = CreateRoomSchema.parse(req.body);
       const hostId = (req as any).user._id;
-      
+
       if (!hostId) {
         throw new BadRequestError(req, 'User ID not found in request');
       }
-      
+
       const room = await this.roomService.createRoom(validatedData, hostId);
       return customResponse.success(201, 'Room created successfully', room);
     } catch (error) {
@@ -40,7 +40,7 @@ export class RoomController {
     }
   };
 
-  
+
   public getAllRooms = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const customResponse = new CustomResponse(res);
     try {

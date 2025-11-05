@@ -1,8 +1,8 @@
 import { Socket } from 'socket.io';
 import { Inject, Service } from 'typedi';
-import { LoggerService } from '@/config/winston.logger';
-import { MediasoupService } from '@/services/mediasoupService';
-import { ClientToServerEvents, ServerToClientEvents } from '@/types/socket.types';
+import { LoggerService } from '@config/winston.logger';
+import { MediasoupService } from '@services/mediasoupService';
+import { ClientToServerEvents, ServerToClientEvents } from '@/src/types/socket.types';
 
 @Service('peerManagementHandler')
 export class PeerManagementHandler {

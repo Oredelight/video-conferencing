@@ -1,6 +1,6 @@
-import { GetFileByIdDTO, UploadFileDTO , GetFileByCloudIdDTO} from "@/dtos/fileUpload.dto";
-import { FileRepository } from "@/repositories/fileRepository";
-import { NotFoundError } from "@/utils/shared/customErrorClasses";
+import { GetFileByIdDTO, UploadFileDTO , GetFileByCloudIdDTO} from "@dtos/fileUpload.dto";
+import { FileRepository } from "@repositories/fileRepository";
+import { NotFoundError } from "@utils/shared/customErrorClasses";
 import { Inject, Service } from "typedi";
 import { Request } from 'express';
 
@@ -12,7 +12,7 @@ export class FileService {
 
     }
     public uploadFileDetails(fileData : UploadFileDTO){
-        return this.fileRepository.saveFile(fileData); 
+        return this.fileRepository.saveFile(fileData);
     }
 
     public async getFileById(req : Request, getfileDTO: GetFileByIdDTO) {

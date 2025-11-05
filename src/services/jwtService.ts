@@ -1,7 +1,7 @@
 // utils/JwtService.js
 import jwt, { JsonWebTokenError, JwtPayload } from 'jsonwebtoken';
-import { JWT_SECRET, JWT_EXPIRATION, REFRESH_TOKEN_EXPIRATION } from 'config/env';
-import { IUser } from 'models/User';
+import { JWT_SECRET, JWT_EXPIRATION, REFRESH_TOKEN_EXPIRATION } from '@config/env';
+import { IUser } from '@models/User';
 import { Service } from 'typedi';
 
 @Service('jwtService')

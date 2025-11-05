@@ -1,8 +1,8 @@
 import { Inject, Service } from 'typedi';
 import * as mediasoup from 'mediasoup';
 import { types } from 'mediasoup';
-import { LoggerService } from '@/config/winston.logger';
-import { mediasoupConfig } from '@/config/mediasoupConfig';
+import { LoggerService } from '@config/winston.logger';
+import { mediasoupConfig } from '@config/mediasoupConfig';
 
 @Service('workerManager')
 export class WorkerManager {

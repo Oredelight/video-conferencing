@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import Container from 'typedi';
-import { AuthController } from 'controllers/authController';
-import { AuthMiddleware } from 'middlewares/authMiddleware';
+import { AuthController } from '@controllers/authController';
+import { AuthMiddleware } from '@middlewares/authMiddleware';
 
 const authRouter: Router = Router();
 const authMiddleware = Container.get(AuthMiddleware);

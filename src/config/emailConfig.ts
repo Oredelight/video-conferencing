@@ -1,7 +1,7 @@
 import nodemailer, { Transporter } from 'nodemailer';
 import hbs from 'nodemailer-express-handlebars';
 import path from 'path';
-import { SENDGRID_API_KEY } from './env';
+import { SENDGRID_API_KEY } from '@config/env';
 
 const transporter: Transporter = nodemailer.createTransport({
     host: 'smtp.sendgrid.net',

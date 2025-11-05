@@ -1,10 +1,10 @@
 import express, { Request, Response, NextFunction } from 'express';
 import passport from 'passport';
 import swaggerUi from 'swagger-ui-express';
-import { errorHandler } from './middlewares/errorHandlerMiddleware';
-import { RouteNotFoundError } from './utils/shared/customErrorClasses';
-import applicationRouter from './api/index';
-import { swaggerSpec } from './config/swaggerConfig';
+import { errorHandler } from '@middlewares/errorHandlerMiddleware';
+import { RouteNotFoundError } from '@utils/shared/customErrorClasses';
+import applicationRouter from '@api/index';
+import { swaggerSpec } from '@config/swaggerConfig';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import '@services/googleAuthService';

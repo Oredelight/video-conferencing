@@ -1,9 +1,9 @@
 import { Service, Inject } from 'typedi';
-import { LoggerService } from 'config/winston.logger';
-import { AuthToken, IAuthToken } from 'models/AuthToken';
+import { LoggerService } from '@config/winston.logger';
+import { AuthToken, IAuthToken } from '@models/AuthToken';
 import { Types } from 'mongoose';
-import { IUser } from 'models/User';
-import { generateVerificationCode } from 'utils/codeGenerator';
+import { IUser } from '@models/User';
+import { generateVerificationCode } from '@utils/codeGenerator';
 
 @Service('authTokenRepository')
 export class AuthTokenRepository {

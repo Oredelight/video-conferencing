@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
-import { DB_URL as dbUrl, DB_NAME as dbName } from './env';
-import { LoggerService } from './winston.logger';
+import { DB_URL as dbUrl, DB_NAME as dbName } from '@config/env';
+import { LoggerService } from '@config/winston.logger';
 
 export default async (logger: LoggerService): Promise<mongoose.Mongoose> => {
     try {

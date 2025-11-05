@@ -1,9 +1,9 @@
 import { Request, Response, NextFunction } from 'express';
 import { ZodError } from 'zod';
-import { CustomError } from '../utils/shared/customErrorClasses';
+import { CustomError } from '@utils/shared/customErrorClasses';
 import { Container } from 'typedi';
-import CustomResponse from '../utils/shared/CustomResponse';
-import { LoggerService } from 'config/winston.logger';
+import CustomResponse from '@utils/shared/CustomResponse';
+import { LoggerService } from '@config/winston.logger';
 import { JsonWebTokenError } from 'jsonwebtoken';
 
 export const errorHandler = (
