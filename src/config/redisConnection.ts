@@ -1,7 +1,7 @@
 import Redis, { RedisOptions } from 'ioredis';
 import { REDIS_URL } from "@config/env";
 import { LoggerService } from '@config/winston.logger';
-import { NODE_ENV } from '@config/env';
+import { IS_RENDER } from '@config/env';
 
 const logger = new LoggerService();
 
@@ -11,8 +11,7 @@ export function getNewRedisInstance(): Redis {
     enableReadyCheck: false,
     lazyConnect: true,
   }
-
-  if(NODE_ENV == "production") {
+  if(IS_RENDER == "true") {
     redisOptions.tls = {
       rejectUnauthorized: false
     }

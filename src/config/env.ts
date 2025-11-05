@@ -24,3 +24,4 @@ export const CORS_ORIGIN = process.env.CORS_ORIGIN!;
 export const GOOGLE_REDIRECT_URI = process.env.GOOGLE_REDIRECT_URI!;
 export const FRONTEND_BASE_URI = process.env.FRONTEND_BASE_URI!;
 export const SENDGRID_API_KEY = process.env.SENDGRID_API_KEY!;
+export const IS_RENDER = process.env.IS_RENDER!;
